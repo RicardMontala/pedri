@@ -1,0 +1,98 @@
+Thu Dec 10 01:09:40 PM CET 2026
+INFO - pedri.parametrization.bezier - Bezier fitting completed.
+INFO - pedri.parametrization.bezier - Optimization successful: True
+INFO - pedri.parametrization.bezier - Iterations: 145
+INFO - pedri.parametrization.bezier - Function evaluations: 2041
+INFO - pedri.parametrization.bezier - Final objective: 1.684014e-06
+INFO - __main__ - 
+Imposed bounds: {'Ax_0': (-0.1, 0.1), 'Ay_0': (-0.025, 0.025), 'Ax_1': (-0.1, 0.1), 'Ay_1': (-0.025, 0.025), 'Ax_2': [0, 0.1], 'Ay_2': (-0.025, 0.025), 'Ax_3': [0, 0.1], 'Ay_3': (-0.025, 0.025), 'Ax_4': (-0.1, 0.1), 'Ay_4': (-0.025, 0.025), 'Ax_5': (-0.1, 0.1), 'Ay_5': (-0.025, 0.025)}
+
+INFO - pedri.base_experiment - Generating 100 initial samples via Latin Hypercube Sampling...
+INFO - pedri.base_experiment - Evaluating 100 initial samples with solver...
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 100 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 0.
+INFO - pedri.base_experiment - Initial dataset created and checkpoint saved.
+INFO - pedri.base_experiment - 
+
+--- ITERATION 1 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 110 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 1.
+INFO - pedri.optimizer.base_optimizer - Best objective: 9.648077e-02. Relative change with previous best: 155.034%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 2 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 120 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 2.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.027704e-01. Relative change with previous best: 6.519%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 3 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 130 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 3.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.051418e-01. Relative change with previous best: 2.307%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 4 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 140 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 4.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.051418e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 5 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 150 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 5.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.057612e-01. Relative change with previous best: 0.589%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 6 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 160 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 6.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.058013e-01. Relative change with previous best: 0.038%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 7 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 170 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 7.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.058013e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 8 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 180 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 8.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.058013e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 9 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 190 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 9.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.058013e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 10 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.bayesian_optimizer - Fitting GP with 200 samples...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 10.
+INFO - pedri.optimizer.base_optimizer - Best objective: 1.058013e-01. Relative change with previous best: 0.000%
+INFO - pedri.optimizer.base_optimizer - CONVERGENCE CRITERIA REACHED!
+INFO - pedri.base_experiment - 
+Optimization Finished! Best Objective: 1.058013e-01
+Thu Dec 10 01:15:36 PM CET 2026

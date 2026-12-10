@@ -1,0 +1,202 @@
+Thu Dec 10 12:30:28 PM CET 2026
+INFO - pedri.base_experiment - Generating 10 initial samples via Latin Hypercube Sampling...
+INFO - pedri.base_experiment - Evaluating 10 initial samples with solver...
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 0.
+INFO - pedri.base_experiment - Initial dataset created and checkpoint saved.
+INFO - pedri.base_experiment - 
+
+--- ITERATION 1 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 1.
+INFO - pedri.optimizer.base_optimizer - Best objective: -1.786143e+00. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 2 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 2.
+INFO - pedri.optimizer.base_optimizer - Best objective: -5.876327e-01. Relative change with previous best: 67.100%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 3 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 3.
+INFO - pedri.optimizer.base_optimizer - Best objective: -5.876327e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 4 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 4.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.646515e-01. Relative change with previous best: 20.928%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 5 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 5.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.646515e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 6 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 6.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.646515e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 7 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 7.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.604405e-01. Relative change with previous best: 0.906%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 8 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 8.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.604405e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 9 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 9.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.145541e-01. Relative change with previous best: 9.966%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 10 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 10.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.100438e-01. Relative change with previous best: 1.088%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 11 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 11.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.100438e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 12 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 12.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.100438e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 13 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 13.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.100438e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 14 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 14.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.046217e-01. Relative change with previous best: 1.322%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 15 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 15.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.046217e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 16 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 16.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.046217e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 17 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 17.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.045632e-01. Relative change with previous best: 0.014%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 18 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 18.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.011045e-01. Relative change with previous best: 0.855%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 19 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 19.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.011045e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 20 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 20.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.011044e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 21 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 21.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.011038e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 22 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 22.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004859e-01. Relative change with previous best: 0.154%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 23 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 23.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004859e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 24 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 24.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004859e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 25 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 25.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004859e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 26 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 26.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004859e-01. Relative change with previous best: 0.000%
+INFO - pedri.base_experiment - 
+
+--- ITERATION 27 ---
+INFO - pedri.base_experiment - Suggested 10 candidate points.
+INFO - pedri.base_experiment - Solver evaluation completed.
+INFO - pedri.optimizer.base_optimizer - Optimization saved at iteration 27.
+INFO - pedri.optimizer.base_optimizer - Best objective: -4.004787e-01. Relative change with previous best: 0.002%
+INFO - pedri.optimizer.base_optimizer - CONVERGENCE CRITERIA REACHED!
+INFO - pedri.base_experiment - 
+Optimization Finished! Best Objective: -4.004787e-01
+
+OBTAINED RESULTS:
+Local minimum location [x1, x2]: [-3.16381528 12.34331925]
+Minimum function value f(x1, x2): 0.400479
+Thu Dec 10 12:30:41 PM CET 2026
