@@ -1,0 +1,104 @@
+import numpy as np
+import math
+import matplotlib.pyplot as plt
+
+from scipy.stats import qmc
+
+from pedri.optimizer import BayesianOptimizer
+from pedri.solver import NeuralFoilSolver
+from pedri.parametrization import NACA4Parametrization
+from pedri import Experiment
+from pedri.utils.plotting import plot_convergence
+
+import logging
+import sys
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=logging.INFO,                 # Set logging verbosity: INFO / DEBUG / WARNING /ERROR
+    format='%(levelname)s - %(name)s - %(message)s',
+    stream=sys.stdout # stderr by default
+)
+
+plt.rcParams.update({'font.size': 18}) # Matplotlib font size
+
+
+initial_naca = '0012' # Initial geometry
+
+Nini_samples = 100  # Number of samples of the initial dataset to start iterating
+N_batch = 10        # Number of new samples in each BO iteration
+
+
+# 1. Parametrize the original geometry
+airfoil = NACA4Parametrization()
+ctlPts_flat = airfoil.get_initial_parameters(initial_naca)
+
+xy_param = airfoil.generate_geometry(ctlPts_flat)
+
+plt.figure(figsize=(14,5))
+plt.plot(xy_param[:,0], xy_param[:,1], '--', color='gray', linewidth=2, label='parametrized curve')
+plt.legend()
+plt.xlabel('x/c')
+plt.ylabel('y/c')
+plt.axis('equal')
+plt.tight_layout()
+plt.savefig('Initial_geometry.png', dpi=150)
+plt.close()
+
+
+# 2. Define optimization objective
+def shopt_objective(Cl, Cd, Cl_base=0.0, Cd_base=0.12, alpha=0.5, **kwargs):
+    return (Cd_base-Cd) + alpha*(Cl-Cl_base)
+
+# 3. Setup modules
+# Parameter bounds (We optimize directly the parameters (m,p,t)
+bounds = {'m': [0, 9], 'p':[4, 8], 't': [10, 50]}
+parameter_types = {'m': 'discrete', 'p': 'discrete', 't': 'discrete'}
+
+logger.info("\nImposed bounds: %s\n", bounds)
+
+optimizer = BayesianOptimizer(
+    pbounds=bounds,
+    parameter_types=parameter_types,
+    max_iterations=20
+)
+
+solver = NeuralFoilSolver(
+    objective_fn=shopt_objective,
+    reynolds=1000,
+    aoa=0.0,
+    geom_parametrization=airfoil,
+)
+
+
+# 5. Custom plotting callback (optional)
+def custom_plots(exp: Experiment):
+    plot_convergence(exp.optimizer, path=exp.checkpoint_dir)
+
+
+# 6. Instantiate & Run
+exp = Experiment(
+    optimizer=optimizer,
+    solver=solver,
+    batch_size=N_batch,
+    checkpoint_dir="./",
+    on_iteration_end=custom_plots,
+    seed=10,
+)
+
+best_X, best_y = exp.run(n_initial_samples=Nini_samples)
+
+
+# 7. Plot results
+logger.info("Best params: %s", best_X)
+airfoil_opt = airfoil.generate_perturbed_geometry(best_X)
+
+plt.figure(figsize=(14,5))
+plt.plot(xy_param[:,0], xy_param[:,1], '--', color='gray', linewidth=2, label='original airfoil')
+plt.plot(airfoil_opt[:,0], airfoil_opt[:,1], '--', color='blue', linewidth=2, label='optimized airfoil')
+plt.legend()
+plt.xlabel('x/c')
+plt.ylabel('y/c')
+plt.axis('equal')
+plt.tight_layout()
+plt.savefig('Final_geometry.png', dpi=150)
+plt.close()
