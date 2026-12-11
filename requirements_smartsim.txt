@@ -1,0 +1,2 @@
+# smartsim currently supports Python <3.12
+smartsim

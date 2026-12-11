@@ -1,0 +1,4 @@
+include options.cfg
+include Makefile
+include requirements*.txt
+prune examples
