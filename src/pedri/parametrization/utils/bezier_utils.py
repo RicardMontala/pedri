@@ -1,29 +1,26 @@
 
-import numpy as np
+#!/usr/bin/env python
+#
+# PEDRI Bezier utilities.
+#
+# Generic utilities for quadratic Bezier curves.
+#
+# Last rev: 11/12/2026
 
-"""Generic utils for Bezier curves"""
+import numpy as np
 
 def quadratic_bezier(t, ctlPts):
     '''
-    Evaluate xy-coordinates of a quadratic Bezier curve at given t values.
-    In Bezier quadratic curves, P0 and P2 are the end points, and P1 the control point:
+    Evaluate the xy coordinates of a quadratic Bezier curve at the given t values.
+    In quadratic Bezier curves, P0 and P2 are the end points and P1 is the control point:
     B(t) = (1-t)[(1-t)P0 + tP1] + t[(1-t)P1 + tP2]
 
-    Parameters
-    ----------
-    t: array (n_points,) (between 0 and 1 each value)
-        Bezier parameter
-    
-    ctlPts: array (3,2)
-        Control points P0, P1, and P2 to construct the Bezier curve. X and y coordinates.
+    Args:
+        t (np.ndarray): Bezier parameter, between 0 and 1, with shape (n_points,).
+        ctlPts (np.ndarray): x and y coordinates of the control points P0, P1 and P2, with shape (3, 2).
 
-    Returns
-    -------
-    x: array (n_points,)
-        x-coordinate corresponding to parameter t
-
-    y: array (n_points,)
-        y-coordinate corresponding to parameter t
+    Returns:
+        tuple[np.ndarray, np.ndarray]: x and y coordinates for each value of t, each with shape (n_points,).
     '''
 
     x =(1-t)*((1-t)*ctlPts[0,0]+t*ctlPts[1,0])+t*((1-t)*ctlPts[1,0]+t*ctlPts[2,0])
@@ -34,22 +31,15 @@ def quadratic_bezier(t, ctlPts):
 
 def get_t(x, ctlPts):
     '''
-    For given x-coordinates, what Bezier parameters t corresponds to them.
-    Valid for quadratic Bezier curves defined by three (x,y) control points. 
+    Find the Bezier parameters t that correspond to the given x coordinates.
+    Valid for quadratic Bezier curves defined by three (x,y) control points.
 
-    Parameters
-    ----------
-    x: array (n_points,)
-        Desired x-coordinate.
-    
-    ctrPts: array (3, 2)
-        Three control points P0, P1, P2 defining the Bezier curve:
-        ((P0_x, P0_y), (P1_x, P1_y), , (P2_x, P2_y)).
+    Args:
+        x (np.ndarray): Desired x coordinates with shape (n_points,).
+        ctlPts (np.ndarray): Control points P0, P1 and P2 of the Bezier curve, ((P0_x, P0_y), (P1_x, P1_y), (P2_x, P2_y)), with shape (3, 2).
 
-    Returns
-    -------
-    t: array (n_points,)
-        t values corresponding to the x coordinates initially provided
+    Returns:
+        np.ndarray: Values of t for the given x coordinates, with shape (n_points,).
     '''
 
     # Extract the three x-coordinates of the control points
@@ -81,8 +71,15 @@ def get_t(x, ctlPts):
 
 def evaluate_surface(x_coord, ctl_pts):
     '''
-    For a given list of x-coordinates and control points defining a curve
-    constructed concatenaiting bezier quadratic curve find the y value.
+    Find the y coordinates of a curve made of concatenated quadratic Bezier segments
+    at the given x coordinates. The midpoints between control points are the segment ends.
+
+    Args:
+        x_coord (np.ndarray): x coordinates where the curve is evaluated, with shape (n_points,).
+        ctl_pts (np.ndarray): Control points of the curve with shape (n_ctlPts, 2).
+
+    Returns:
+        np.ndarray: y coordinates with shape (n_points,).
     '''
 
     y_coord = np.full_like(x_coord, np.nan)

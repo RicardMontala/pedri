@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Analytical Solver.
+#
+# Solver for analytical benchmark functions and synthetic test problems.
+#
+# Last rev: 11/12/2026
+
 from typing import Callable, Any
 import numpy as np
 
@@ -5,12 +13,12 @@ from .base_solver import BaseSolver
 
 
 class AnalyticalSolver(BaseSolver):
-    """
+    r'''
     Solver for analytical benchmark functions and synthetic test problems.
-    
-    When the evaluation function is already known and no surrogates/CFD evaluations
+
+    Used when the evaluation function is already known and no surrogate or CFD evaluations
     are required.
-    """
+    '''
 
     def __init__(
         self,
@@ -19,38 +27,31 @@ class AnalyticalSolver(BaseSolver):
         objective_fn: Callable[..., np.ndarray | float] | None = None,
         output_name: str = "y",
     ):
-        """
-        Parameters
-        ----------
-        eval_fn: Callable
-            Target mathematical function to evaluate. Accepts 1D array [x1, x2,..] or
-            2D array [n_samples, n_params]=[[x1,x2,...],[x1,x2,...]] if vectorized=True.
+        '''
+        Build the analytical solver.
 
-        vectorized: bool, default=False
-            If True, 'eval_fn(X)' accepts the full 2D matrix X of shape (n_samples, n_params).
-            If False, 'eval_fn' is called row-by-row for each sample x_i in X.
-
-        objective_fn: Callable, optional
-            Function to map raw metric outputs from 'eval_fn(X)' to objective value y. 
-            If None, defaults to passing through the primary output value directly.
-
-            The output dictionary of 'eval_fn' should match the input dictionary of 'objective_fn'.
-
-        output_name: str, default="y"
-            Dictionary key used to store raw output values if 'eval_fn(X)' returns array values
-            and not a dictionary. 
-            
-            If 'eval_fn(X)' contains multiple outputs, "1", "2",... would be appended to the output_name.
-        """
+        Args:
+            eval_fn (Callable): Target function to evaluate. Accepts a 1D array [x1, x2, ...], or a 2D array with shape (n_samples, n_parameters) if vectorized=True. It may return a float, an array or a dictionary of outputs.
+            vectorized (bool, optional): If True, eval_fn(X) receives the full 2D matrix X; if False, eval_fn is called row by row for each sample of X (default: ``False``).
+            objective_fn (Callable, optional): Function that maps the raw outputs of eval_fn to the objective value y; its keyword arguments must match the output names. If None, the single output of eval_fn is used directly (default: ``None``).
+            output_name (str, optional): Key used to store the raw outputs when eval_fn does not return a dictionary. With several outputs, "1", "2", ... are appended to it (default: ``"y"``).
+        '''
 
         def default_obj(**kwargs):
-            """
-            Default objective function when 'objective_fn' is not provided.
-                (1) When 'eval_fn' reuturns a single output the default_obj will be
-                that output, and hence, would maximize the function 'eval_fn'.
-                (2) When 'eval_fn' returns more than one output, then an explicit 'objective_fn'
-                must be defined.
-            """
+            '''
+            Default objective function when objective_fn is not provided.
+
+            1. When eval_fn returns a single output, the objective is that output,
+               so the optimizer maximizes eval_fn.
+            2. When eval_fn returns more than one output, an explicit objective_fn
+               must be defined.
+
+            Args:
+                **kwargs: Raw outputs of eval_fn by name.
+
+            Returns:
+                np.ndarray: Objective values.
+            '''
             if output_name in kwargs:
                 return kwargs[output_name]
 
@@ -72,22 +73,15 @@ class AnalyticalSolver(BaseSolver):
 
 
     def run(self, X: np.ndarray) -> dict[str, np.ndarray]:
-        """
-        Evaluate analytical function over candidate sample matrix X.
-        
-        Parameters
-        ----------
-        X: np.ndarray
-            Matrix with shape (n_samples, n_parameters) containing several sets of parameters
-            to evaluate.
+        '''
+        Evaluate the analytical function over the candidate sample matrix X.
 
-        Returns
-        -------
-        raw_out: dict
-            Raw values obtained after evaluating the function 'eval_fn(X)' with the
-            parameters in X. It returns a dictionary with n keywords and with
-            each keyword containing n_samples results, e.g. {'y1: [...], 'y2:[...], ...}
-        """
+        Args:
+            X (np.ndarray): Parameter sets to evaluate with shape (n_samples, n_parameters).
+
+        Returns:
+            dict[str, np.ndarray]: Raw outputs of eval_fn for the parameters in X, one key per output with n_samples values each, e.g., ``{'y1': [...], 'y2': [...]}``.
+        '''
 
         X_arr = np.asarray(X, dtype=np.float64)
 
@@ -99,6 +93,12 @@ class AnalyticalSolver(BaseSolver):
 
         # Case 1: When the output of 'eval_fn' is already a dictionary.
         # It uses the keys of that dictionary.
+
+        # Vectorized 'eval_fn': a single dictionary of arrays, e.g. {'y1': [...], 'y2': [...]}
+        if isinstance(raw_out, dict):
+            return {k: np.asarray(v, dtype=np.float64) for k, v in raw_out.items()}
+
+        # Row-by-row 'eval_fn': a list with one dictionary per sample
         if len(raw_out) > 0 and isinstance(raw_out[0], dict):
             keys = raw_out[0].keys()
             return {
@@ -109,6 +109,11 @@ class AnalyticalSolver(BaseSolver):
 
         # Case 2: When 'eval_fn' returns directly an array of valuees per sample, or
         # multiple arrays of values per sample, without defining a dictionary.
+
+        # Row-by-row 'eval_fn' with several outputs per sample: regroup the list of tuples
+        # into one tuple of arrays, as returned by a vectorized 'eval_fn'
+        if not self.vectorized and len(raw_out) > 0 and isinstance(raw_out[0], tuple):
+            raw_out = tuple(zip(*raw_out))
 
         # if raw_out contains more than one ouput, it assigns "y1", "y2",... to each array of values.
         if isinstance(raw_out, tuple):

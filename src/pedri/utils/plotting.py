@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI plotting.
+#
+# Plots of the Gaussian process predictions and the optimization convergence.
+#
+# Last rev: 11/12/2026
+
 import os
 import numpy as np
 import matplotlib.pyplot as plt
@@ -5,30 +13,18 @@ import matplotlib.pyplot as plt
 
 def plot_parameter_slice(optimizer, X,
                          n_points=50, confidence=1.96, path='./', include_iter=False):
-    """
-    Plot the GP prediction while varying one parameter and
-    keeping all other parameters fixed at the values indicated in X.
+    '''
+    Plot the GP prediction while varying one parameter and keeping all the other
+    parameters fixed at the values in X. One figure, <parameter>_slice.png, is saved per parameter.
 
-    optimizer: pedri class
-        Optimizer class used during the optimization.
-
-    X: input array (N_params,)
-        List containing the parameters where the slice will be performed.
-
-    n_points: int, optional
-         Number of points used to sweep the varied parameter.
-
-    confidende: float, optional
-        Multiplier used to define the confidence interval around the
-        GP mean prediction (e.g., 1.96 corresponds approximately
-        to a 95% confidence interval for a Gaussian distribution).
-
-    path: sting, optional
-        Path to the directory where the image will be saved.
-
-    iter: bool, optional
-        If True, the BO iteration is appended to the output filename.
-    """
+    Args:
+        optimizer (BayesianOptimizer): Optimizer used during the optimization.
+        X (np.ndarray): Parameters where the slice is performed, with shape (n_parameters,).
+        n_points (int, optional): Number of points used to sweep the varied parameter (default: ``50``).
+        confidence (float, optional): Multiplier of the standard deviation that defines the confidence interval around the GP mean, e.g., 1.96 is about a 95% interval for a Gaussian distribution (default: ``1.96``).
+        path (str, optional): Directory where the images are saved (default: ``'./'``).
+        include_iter (bool, optional): If True, the BO iteration is appended to the output file names (default: ``False``).
+    '''
 
     # For each control parameter
     bounds = optimizer.pbounds
@@ -51,7 +47,7 @@ def plot_parameter_slice(optimizer, X,
     
             # Plot GP
             plt.plot(test_param, test_mean, label="GP mean")
-            plt.fill_between(test_param, test_mean - confidence*test_std, test_mean + confidence*test_std, alpha=0.2, label=f"{confidence:.2f}% confidence interval")
+            plt.fill_between(test_param, test_mean - confidence*test_std, test_mean + confidence*test_std, alpha=0.2, label=f"GP mean $\\pm$ {confidence:.2f} std")
     
             # Plot the actual CFD points
             plt.scatter(optimizer.training_X[:, i], optimizer.training_y, color="black", label="CFD data")
@@ -82,7 +78,11 @@ def plot_parameter_slice(optimizer, X,
 def plot_convergence(optimizer, path='./',):
         '''
         Plot the maximum objective value at each iteration, as well as the
-        relative absolute change with respect to the previous iteration.
+        relative absolute change with respect to the previous iteration. The figure is saved as convergence.png.
+
+        Args:
+            optimizer (BaseOptimizer): Optimizer used during the optimization.
+            path (str, optional): Directory where the image is saved (default: ``'./'``).
         '''
 
         

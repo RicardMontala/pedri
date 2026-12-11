@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI NACA 4-digit Parametrization.
+#
+# Airfoil parametrization using the NACA 4-digit series.
+#
+# Last rev: 11/12/2026
+
 import logging
 
 import numpy as np
@@ -16,20 +24,28 @@ logger = logging.getLogger(__name__)
 
 
 class NACA4Parametrization(BaseParametrization):
-    """
+    r'''
     Airfoil parametrization using the NACA 4-digit parametrization.
 
-    The free parameters are the following 3 parameters (e.g NACA 2412):
-        m: maximum camber as a percentage of chord (1st digit, e.g. 2%)
-        p: position of maximum camber, in tenths of chord (2nd digit, e.g., 40%)
-        t: Maximum thickness as a percentage of chord (Last two digits, e.g., 12%)
-    """
+    The free parameters are the following 3 parameters (e.g., NACA 2412):
+
+    - m: maximum camber as a percentage of the chord (1st digit, e.g., 2%).
+    - p: position of the maximum camber, in tenths of the chord (2nd digit, e.g., 40%).
+    - t: maximum thickness as a percentage of the chord (last two digits, e.g., 12%).
+    '''
 
     def __init__(
             self,
             n_points=100,
             relative_mode=False,
         ):
+            '''
+            Build the NACA 4-digit parametrization.
+
+            Args:
+                n_points (int, optional): Number of points along the chord, with a cosine distribution (default: ``100``).
+                relative_mode (bool, optional): If True, the optimizer parameters are perturbations of the reference [m, p, t] (default: ``False``).
+            '''
             super().__init__(n_points=n_points, relative_mode=relative_mode)
 
             self.n_parameters = 3
@@ -40,21 +56,16 @@ class NACA4Parametrization(BaseParametrization):
 
 
     def get_initial_parameters(self, target_airfoil:str) -> np.ndarray:
-        """
-        From a string describing the 4 digits of the NACA initial airfoil,
-        return the parameters array to be optimized.
+        '''
+        From a string with the 4 digits of the initial NACA airfoil,
+        return the parameters to be optimized. It also stores the reference geometry.
 
-        Parameters
-        ----------
-        target_arifoil: string
-            String containing four digits describing the initial NACA airfoil.
+        Args:
+            target_airfoil (str): Four digits describing the initial NACA airfoil, e.g., '2412'.
 
-        Returns
-        -------
-        reference_parameters: np.ndarray
-            Numpy array containing the 3 parameters describing the airfoil,
-            i.e., [m, p, t]
-        """
+        Returns:
+            np.ndarray: The 3 parameters describing the airfoil, [m, p, t].
+        '''
 
         if len(target_airfoil) != 4 or not target_airfoil.isdigit():
             raise ValueError(
@@ -77,18 +88,16 @@ class NACA4Parametrization(BaseParametrization):
 
 
     def generate_geometry(self, params, x_coords=None):
-        """
-        Generate geometry from 4 digits provided in params
+        '''
+        Generate the geometry from the NACA parameters.
 
-        Parameters
-        ----------
-        params: np.ndarray 
-            NACA 4-digits [m, p, t] parameters.
+        Args:
+            params (np.ndarray): NACA 4-digit parameters [m, p, t].
+            x_coords (np.ndarray, optional): Chordwise locations at which to evaluate the airfoil. If None, the reference x coordinates are used (default: ``None``).
 
-        x_coords : np.ndarray, optional
-            Locations at which to evaluate the airfoil. By default,
-            use the reference airfoil's x-coordinates.
-        """
+        Returns:
+            np.ndarray: Airfoil xy coordinates with shape (2*n_points - 1, 2).
+        '''
 
         if params.size != self.n_parameters:
             raise ValueError(

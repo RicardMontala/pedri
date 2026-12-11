@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Bezier Parametrization.
+#
+# Airfoil parametrization using piecewise quadratic Bezier curves.
+#
+# Last rev: 11/12/2026
+
 import logging
 
 import numpy as np
@@ -17,15 +25,14 @@ logger = logging.getLogger(__name__)
 
 
 class BezierParametrization(BaseParametrization):
-    """
+    r'''
     Airfoil parametrization using piecewise quadratic Bezier curves.
 
-    The free parameters are control-point coordinates, ordered as:
-
-        [x_upper_1, y_upper_1, ..., x_lower_1, y_lower_1, ...]
+    The free parameters are the control-point coordinates, ordered as
+    [x_upper_1, y_upper_1, ..., x_lower_1, y_lower_1, ...].
 
     The leading edge and trailing edge are fixed at (0, 0) and (1, 0).
-    """
+    '''
 
     def __init__(
         self,
@@ -36,6 +43,17 @@ class BezierParametrization(BaseParametrization):
         bound_x=0.1,
         bound_y=0.025,
     ):
+        '''
+        Build the Bezier parametrization.
+
+        Args:
+            n_ctlPts_upper (int, optional): Number of free control points on the upper surface (default: ``3``).
+            n_ctlPts_lower (int, optional): Number of free control points on the lower surface (default: ``3``).
+            n_points (int, optional): Number of points used to discretize each spline segment of the target airfoil (default: ``100``).
+            relative_mode (bool, optional): If True, the optimizer parameters are perturbations of the reference control points (default: ``True``).
+            bound_x (float, optional): Maximum x perturbation of each control point, used by get_design_bounds() (default: ``0.1``).
+            bound_y (float, optional): Maximum y perturbation of each control point, used by get_design_bounds() (default: ``0.025``).
+        '''
         super().__init__(n_points=n_points, relative_mode=relative_mode)
 
         if n_ctlPts_upper < 1 or n_ctlPts_lower < 1:
@@ -60,40 +78,19 @@ class BezierParametrization(BaseParametrization):
                                 split_points=np.array([[0.2,1.0],[1.0,0.0],[0.2,-1.0]]),
                                 distribution='linear', max_iter=10000):
         '''
-        From a list of xy points defining the airfoil geometry, create a mathching airfoil using Bezier curves.
-        It generates the gemoetry using N = (NctePts_upper + NctePts_lower) control points, plus two extra control points:
-        one at the LE (0,0) and the other at the TE (1,0).
+        From a list of xy points defining the airfoil geometry, create a matching airfoil using Bezier curves.
+        It generates the geometry using N = (n_ctlPts_upper + n_ctlPts_lower) free control points, plus two fixed
+        control points: one at the LE (0,0) and the other at the TE (1,0). It also stores the reference
+        parameters, control points and geometry.
 
-        Parameters
-        ----------
-        target_airfoil: array (n_points, 2)
-            List of n_points defining the (x,y) points of the airfoil.
-            This is usually the .dat taken from airfoiltools.com.
-            Points should go from x=[0,1].
+        Args:
+            target_airfoil (np.ndarray): (x,y) points of the airfoil with shape (n_points, 2), usually the .dat file from airfoiltools.com. Points should go from x=0 to x=1.
+            split_points (np.ndarray, optional): Coordinates of the n_split points, with shape (n_split, 2), at which the spline is split into separate segments. If None, a single spline is constructed using all the input points. The default points split the geometry into the upper surface, the leading-edge region and the lower surface, which prevents undesirable geometries when creating the initial spline (default: ``[[0.2,1.0],[1.0,0.0],[0.2,-1.0]]``).
+            distribution (str, optional): How to distribute the initial control points, 'linear' or 'cosine' (default: ``'linear'``).
+            max_iter (int, optional): Maximum number of iterations of the fitting optimization (default: ``10000``).
 
-        split_points: array (n_split, 2)
-            Coordinates of the n_split points at which the spline is split
-            into separate segments. If None, a single spline is constructed
-            using all input points.
-            The default points split the geometry into three curves: the upper
-            surface, the leading-edge region, and the lower surface. This helps
-            prevent undesirable geometries from being generated during the
-            creation of the initial spline.
-
-        distribution: string, optional
-            How to distribute the intial control points to start optimizing.
-            'cosine' or 'linear' available.
-
-        max_iter: int, optional
-            Maximum number of iterations allowed during the optimization process.
-
-        Returns
-        -------
-        output 1: array (NctePts_upper + NctePts_lower + 2, 2)
-            List of obtained control points
-        
-        ouutput 2: array(n_points, 2)
-            xy points of the matched airfoil
+        Returns:
+            np.ndarray: Reference parameters (free control-point coordinates) with shape (2*(n_ctlPts_upper + n_ctlPts_lower),).
         '''
 
         target_airfoil = np.asarray(target_airfoil, dtype=float)
@@ -116,10 +113,13 @@ class BezierParametrization(BaseParametrization):
         def shape_match(control_pts):
 
             '''
-            Create cost function to evalute the matching between the created Bezier curve and the original (x,y) coordinates.
+            Cost function that evaluates the matching between the Bezier curve and the original (x,y) coordinates.
 
-            control_pts: ndarray (n,)
-                Contains the n parameters optimized (not considering the LE and TE)
+            Args:
+                control_pts (np.ndarray): Free control-point coordinates being optimized (without the LE and TE).
+
+            Returns:
+                float: Sum of squared errors of the y coordinate, or 1e10 for an invalid geometry.
             '''
 
             # Create Bezier airfoil surface with current parametrs "control_pts"
@@ -148,7 +148,13 @@ class BezierParametrization(BaseParametrization):
 
 
     def get_design_bounds(self):
-        """Return bounds on control-point perturbations."""
+        '''
+        Return the bounds on the control-point perturbations. The x perturbations of the two
+        control points closest to the leading edge are restricted to be non-negative.
+
+        Returns:
+            dict[str, tuple[float, float]]: Bounds named Ax_<i> and Ay_<i>, ready to use as the optimizer pbounds.
+        '''
         bounds = {}
 
         for i in range(self.n_ctlPts_upper + self.n_ctlPts_lower):
@@ -164,17 +170,16 @@ class BezierParametrization(BaseParametrization):
 
 
     def generate_geometry(self, params, x_coords=None):
-        """
-        Generate geometry from absolute control-point coordinates.
+        '''
+        Generate the geometry from absolute control-point coordinates.
 
-        Parameters
-        ----------
-        params : array_like
-            Absolute free control-point coordinates, not perturbations.
-        x_coords : array_like, optional
-            Locations at which to evaluate the airfoil. By default,
-            use the reference airfoil's x-coordinates.
-        """
+        Args:
+            params (np.ndarray): Absolute free control-point coordinates, not perturbations.
+            x_coords (np.ndarray, optional): Locations at which to evaluate the airfoil. If None, the reference airfoil x coordinates are used (default: ``None``).
+
+        Returns:
+            np.ndarray: Airfoil xy coordinates with shape (n_points, 2).
+        '''
         #params = self.validate_parameters(params)
 
         if params.size != self.n_parameters:
@@ -198,19 +203,15 @@ class BezierParametrization(BaseParametrization):
 
     def _create_initial_distribution_ctlPts(self, xy, distribution):
         '''
-        Creates an initial set of N=(NctePts_upper + NctePts_lower) control points
-        to start the optimization process of matching the airfoil shape.
+        Create an initial set of N = (n_ctlPts_upper + n_ctlPts_lower) control points
+        to start the optimization that matches the airfoil shape.
 
-        xy: array(n_points, 2)
-            List of (x,y) points defining the airfoil geometry. The control points will fall within this curve (as an initial guess)
-            Assumes that airfoil is already ordered uisng the convention TE -> upper -> LE -> lower -> TE
+        Args:
+            xy (np.ndarray): (x,y) points of the airfoil with shape (n_points, 2), ordered TE -> upper -> LE -> lower -> TE. The initial control points lie on this curve.
+            distribution (str): Distribution of the points along the airfoil surface, 'linear' or 'cosine'.
 
-        distribution: string
-            Distribution used to place the points along the airfoil xy surface.
-            Currently available ['linear', 'cosine']
-
-        output: ((Ncte_upper+Ncte_lower)*2,)
-            List of control points already in the optimizer format [p01_x, p01_y, p02_x, p02_y, ...]
+        Returns:
+            np.ndarray: Control points in the optimizer format [p01_x, p01_y, p02_x, p02_y, ...] with shape (2*N,).
         '''
 
         # Find leading edge location
@@ -227,19 +228,16 @@ class BezierParametrization(BaseParametrization):
 
 
     def transform_ctlpts(self, ctlPts):
-        """
-        Transform the outputs from a given optimizer (list of params) into a form
-        that's suitable for the bezier function input ctlPts.
+        '''
+        Transform the optimizer parameters into the control points used by bezier_airfoil(),
+        adding the fixed TE and LE points.
 
-        Parameters
-        ----------
-        ctl_pts = [px1, py1, px2, py2,...,pxn, pyn]
+        Args:
+            ctlPts (np.ndarray): Free control-point coordinates [px1, py1, px2, py2, ..., pxn, pyn].
 
-        Returns
-        -------
-        ctl_pts
-        Ordering: TE -> upper -> LE -> lower -> TE.
-        """
+        Returns:
+            np.ndarray: Control points with shape (n_ctlPts_upper + n_ctlPts_lower + 3, 2), ordered TE -> upper -> LE -> lower -> TE.
+        '''
         ctlPts = np.asarray(ctlPts, dtype=float)
 
         expected = 2 * (self.n_ctlPts_upper + self.n_ctlPts_lower)
@@ -259,21 +257,17 @@ class BezierParametrization(BaseParametrization):
 
 
     def bezier_airfoil(self, x_coords, ctl_pts):
-        """
-        Geometry-generation function. Given a set of Bezier control points, generate the complete airfoil surface.
-        The function uses te midpoints between control points to determine where one Bezier segment transitions into the next.
+        '''
+        Given a set of Bezier control points, generate the complete airfoil surface.
+        The midpoints between control points set where one Bezier segment transitions into the next.
 
-        x_coords: array (n_points, )
-            List of x-coordinates where you want the airfoil surface to be evaluated (corresponding y coordinate will be found).
-            x_coords must follow the convention ordering: TE -> upper -> LE -> lower -> TE. Use function "order_airfoil" for so.
-            LE is (0,0) and TE is (1,0)
+        Args:
+            x_coords (np.ndarray): x coordinates where the airfoil surface is evaluated, with shape (n_points,). They must be ordered TE -> upper -> LE -> lower -> TE (see order_airfoil), with the LE at (0,0) and the TE at (1,0).
+            ctl_pts (np.ndarray): Control points (x,y) defining the airfoil shape, with shape (n_ctlPts, 2).
 
-        ctlPts: array (N_ctePts, 2)
-            List of N_ctePts control points (x,y) defining the airfoil shape.
-
-        output: array (n_points, 2)
-            List of xy-coordinates defining the airfoil surface using the control points defined in ctlPts
-        """
+        Returns:
+            np.ndarray: Airfoil xy coordinates with shape (n_points, 2).
+        '''
 
         x_coords = np.asarray(x_coords, dtype=float)
         ctl_pts = np.asarray(ctl_pts, dtype=float)

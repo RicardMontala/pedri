@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI geometry checks.
+#
+# Checks that decide whether an airfoil geometry is valid.
+#
+# Last rev: 11/12/2026
+
 import numpy as np
 
 import logging
@@ -5,23 +13,16 @@ logger = logging.getLogger(__name__)
 
 
 def _ctePts_check_xordering(ctePts, NctePts_upper, NctePts_lower):
-    ''''
-    Return False if the control points violate their x-ordering.
+    '''
+    Check that the control points keep their x ordering.
 
-    ctePts: array (NctePts_upper + NctePts_lower + 2, 2)
-        Control points xy coordinates following the
-        TE -> upper -> LE -> lower -> TE convention
-        and containing the LE and TE.
+    Args:
+        ctePts (np.ndarray): xy coordinates of the control points, including the LE and TE, following the TE -> upper -> LE -> lower -> TE convention.
+        NctePts_upper (int): Number of control points on the upper surface.
+        NctePts_lower (int): Number of control points on the lower surface.
 
-    NctePts_upper: int
-        Number of control points in the upper surface.
-
-    NctePts_lower: int
-        Number of control points in the lower surface.
-
-    Output: bool
-        True if the control points preserve their x-ordering,
-        False otherwise.
+    Returns:
+        bool: True if the control points preserve their x ordering, False otherwise.
     '''
 
     # Split into upper and lower (including LE and TE in each surface)
@@ -45,13 +46,11 @@ def _check_thickness(xy):
     '''
     Check that the airfoil has positive thickness.
 
-    xy: array (N, 2)
-        Airfoil coordinates following the
-        TE -> upper -> LE -> lower -> TE convention.
+    Args:
+        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention.
 
-    output: bool
-        True if the airfoil has positive thickness everywhere,
-        False otherwise.
+    Returns:
+        bool: True if the airfoil has positive thickness everywhere, False otherwise.
     '''
 
     # Split into upper and lower xy surface (including LE and TE)
@@ -81,17 +80,16 @@ def _curvature(xy):
 
     The airfoil is treated as a parametric curve (x(s), y(s)) following the
     TE -> upper -> LE -> lower -> TE convention. The curve
-    parameter "s" is the accumulated Euclidean distance between
-    consecutive points.
+    parameter s is the accumulated Euclidean distance between
+    consecutive points:
 
-    curvature = |x'y'' - y'x''| / (x'2^2 + y'^2)^(3/2)
+    curvature = |x'y'' - y'x''| / (x'^2 + y'^2)^(3/2)
 
-    xy: array (N, 2)
-        Airfoil coordinates following the
-        TE -> upper -> LE -> lower -> TE convention.
+    Args:
+        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention.
 
-    output: array (N,)
-        Curvature at each xy point           
+    Returns:
+        np.ndarray: Curvature at each xy point, with shape (N,).
     '''
 
     # Compute acumulated euclidian distance between points
@@ -112,26 +110,20 @@ def _curvature(xy):
 
 def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=200, R_min=0.005):
     '''
-    Check a list of requirements to decide weather the geometry is valid or not.
+    Check a list of requirements to decide whether the geometry is valid or not:
+    finite coordinates, x within [0, 1], x ordering of the control points, positive thickness,
+    curvature below the limit and leading-edge radius above the minimum.
 
-    xy: array (N, 2)
-        Airfoil coordinates following the TE -> upper -> LE -> lower -> TE convention.
-        This geometry has been constructed using the ctsPts provided.
+    Args:
+        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention, built from ctlPts.
+        ctlPts (np.ndarray): Coordinates of all the control points used to generate xy, including the LE and TE points, with shape (n_ctlPts, 2).
+        NctePts_upper (int): Number of control points on the upper surface.
+        NctePts_lower (int): Number of control points on the lower surface.
+        curvature_limit (float, optional): Maximum allowed local curvature (default: ``200``).
+        R_min (float, optional): Minimum allowed leading-edge radius, to avoid a sharp LE (default: ``0.005``).
 
-    ctlPts: array (N_ctePts, 2)
-        Coordinates of all the control points used to generate xy, including LE and TE points.
-
-    NctePts_upper: int
-        Number of control points considered in the upper surface.
-
-    NctePts_lower: int
-        Number of control points considered in the lower surface.
-
-    curvature_limit: float
-        Maximum allowed local curvature.
-
-    R_min: float, optional
-        Minimum allowed leading-edge radius (avoid sharp LE).
+    Returns:
+        bool: True if the geometry is valid, False otherwise.
     '''
 
     # Check for NaN / Inf

@@ -1,4 +1,12 @@
-# pedri/__init__.py
+#!/usr/bin/env python
+#
+# PEDRI.
+#
+# Parameter Exploration through Distributed Runs and Iterative optimization.
+#
+# Last rev: 11/12/2026
+
+__version__ = '0.2.0'
 
 from .base_experiment import Experiment
 from .optimizer import BaseOptimizer, BayesianOptimizer

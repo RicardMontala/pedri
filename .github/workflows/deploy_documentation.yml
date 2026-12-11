@@ -1,0 +1,41 @@
+name: Deploy documentation
+run-name: Building and deploying the documentation @${{ github.actor }}
+
+on:
+  push:
+    branches: [ "main" ]
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: write
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      # Setup Python for this job
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Run PEDRI deployment
+      - name: Install
+        run: make requirements install
+      - name: Install sphinx dependencies
+        run: pip install -r requirements_docs.txt
+      - name: Build the documentation
+        run: |
+          sphinx-apidoc -f --implicit-namespaces -o docs/source/api src/pedri -t docs/source/_templates
+          cd docs/source
+          make clean
+          make html
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs/source/_build/html
+          publish_branch: gh-pages
