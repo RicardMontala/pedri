@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Solver Module.
+#
+# Solvers that evaluate candidate parameters (analytical functions, NeuralFoil and SOD2D).
+#
+# Last rev: 11/12/2026
+
 from .base_solver import BaseSolver
 
 __all__ = [

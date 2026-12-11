@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI SOD2D Solver.
+#
+# CFD solver that runs SOD2D simulations through SmartSim and computes the aerodynamic coefficients.
+#
+# Last rev: 11/12/2026
+
 from typing import Callable
 import json
 import os
@@ -15,12 +23,12 @@ logger = logging.getLogger(__name__)
 
 
 class SOD2DSolver(BaseSolver):
-    """
+    r'''
     SOD2D CFD Solver using SmartSim for job orchestration.
 
     This solver launches SOD2D simulations via SmartSim and postprocesses
-    the results to extract aerodynamic coefficients (Cl, Cd, Cl_std, Cd_std).
-    """
+    the results to extract the aerodynamic coefficients (Cl, Cd, Cl_std, Cd_std).
+    '''
 
     def __init__(
         self,
@@ -36,27 +44,22 @@ class SOD2DSolver(BaseSolver):
         Lz: float = 1.0,
 
     ):
-        """
-        Parameters
-        ----------
-        objective_fn: Callable, optional
-            Mapping function from simulations raw results to objective y values.
-        n_cfds: int
-            Number of parallel CFD simulations.
-        n_tasks_per_cfd: int
-            Number of MPI tasks per simulation.
-            n_tasks_per_cfd x n_cfds should match the number of allocated tasks.
-        smartsim_launcher: str
-            SmartSim launcher type ("local" or "slurm").
-        experiment_name: str
-            Name of the SmartSim experiment.
-        sod_exe: str
-            Path to SOD2D executable.
-        sod_json: str
-            Path to the JSON  configuration file used to execture sod2d (without .json).
-        initial_avgTime: float
-            
-        """
+        '''
+        Build the SOD2D solver. The mesh name, the averaging start time (initial_avgTime) and the
+        reference flow values (rho0, v0, delta, aoa) are read from the SOD2D JSON file.
+
+        Args:
+            objective_fn (Callable, optional): Function that maps the raw simulation results to the objective values (default: ``None``).
+            n_cfds (int, optional): Number of parallel CFD simulations (default: ``1``).
+            n_tasks_per_cfd (int, optional): Number of MPI tasks per simulation; n_tasks_per_cfd x n_cfds should match the number of allocated tasks (default: ``1``).
+            smartsim_launcher (str, optional): SmartSim launcher type, "local" or "slurm" (default: ``"local"``).
+            experiment_name (str, optional): Name of the SmartSim experiment (default: ``"sod2d_exp"``).
+            sod_exe (str, optional): Path to the SOD2D executable (default: ``"sod2d"``).
+            sod_json (str, optional): Path to the JSON configuration file of SOD2D, without the .json extension (default: ``"BluffBodySolverIncompAFC_pedri"``).
+            cwd (str, optional): Working directory of the simulations, where the output_<i> folders are read (default: ``"./"``).
+            surf2analyse (int, optional): Code of the surface whose forces are postprocessed, as in the surf_code_<n> output files (default: ``1``).
+            Lz (float, optional): Span length used for the reference surface (default: ``1.0``).
+        '''
 
         logger.info("Starting SmartSim...")
 
@@ -99,20 +102,15 @@ class SOD2DSolver(BaseSolver):
 
 
     def run(self, X: np.ndarray) -> dict[str, np.ndarray]:
-        """
-        Execute sod2d simulations for candidate parameters X.
+        '''
+        Execute the SOD2D simulations for the candidate parameters X.
 
-        Parameters
-        ----------
-        X: np.ndarray
-            Parameter matrix of shape (n_cfds, n_parameters) defining the cases to run.
+        Args:
+            X (np.ndarray): Parameter matrix with shape (n_cfds, n_parameters) defining the cases to run.
 
-        Returns
-        -------
-        dict_results: dict
-            Dictionary containing the Cl, Cd, C'lrms, C'drms resutls for each set of X parameters.
-            Thus, each keyword contains (n_cfds,) values.
-        """
+        Returns:
+            dict[str, np.ndarray]: Cl, Cd, Cl_std and Cd_std for each parameter set, each with shape (n_cfds,).
+        '''
 
         if X.shape[0] != self.n_cfds:
             raise ValueError(f"Number of allocated CFD simulations ({self.n_cfds}) "
@@ -140,13 +138,15 @@ class SOD2DSolver(BaseSolver):
 
 
     def _generate_mpmd_settings(self, X: np.ndarray) -> MpirunSettings:
-        """
-        Generate MPMD settings for the ensemble.
+        '''
+        Generate the MPMD settings for the ensemble.
 
-        X: np.ndarray
-            Control parameters with shape (n_cfds, n_parameters) used to run
-            the sod2d simulations with different set of parameters.
-        """
+        Args:
+            X (np.ndarray): Control parameters with shape (n_cfds, n_parameters), one set per SOD2D simulation.
+
+        Returns:
+            MpirunSettings: MPMD run settings with one SOD2D run per parameter set.
+        '''
 
         for i in range(self.n_cfds):
 
@@ -170,9 +170,15 @@ class SOD2DSolver(BaseSolver):
 
 
     def _create_mpmd_ensemble(self, X: np.ndarray):
-        """
+        '''
         Create the MPMD ensemble.
-        """
+
+        Args:
+            X (np.ndarray): Control parameters with shape (n_cfds, n_parameters).
+
+        Returns:
+            Model: SmartSim model that runs all the simulations.
+        '''
 
         f_mpmd = self._generate_mpmd_settings(X)
 
@@ -180,9 +186,9 @@ class SOD2DSolver(BaseSolver):
 
 
     def _stop_exp(self) -> None:
-        """
-        Stop experiment and move log files.
-        """
+        '''
+        Stop the experiment and move the log files to the experiment_name folder.
+        '''
 
         if self.smartsim_experiment:
             # Stop ensembles
@@ -194,15 +200,13 @@ class SOD2DSolver(BaseSolver):
 
 
     def postprocess(self) -> dict[str, np.ndarray]:
-        """
-        Post-process simulation results and compute aerodynamic coefficients.
+        '''
+        Post-process the simulation results and compute the aerodynamic coefficients,
+        averaged after initial_avgTime.
 
-        Returns
-        -------
-        Results: dict
-            Dictionary with Cl_avg, Cd_avg, Cl_std, Cd_std arrays for each
-            simulation evaluated. Each coefficient array has shape (n_cfds,).
-        """
+        Returns:
+            dict[str, np.ndarray]: Time-averaged Cl and Cd and their standard deviations Cl_std and Cd_std, each with shape (n_cfds,).
+        '''
 
         logger.info("Computing Cl and Cd from simulations...")
 

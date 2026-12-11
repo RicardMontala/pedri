@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Pymoo Optimizer.
+#
+# Adapter for the single-objective algorithms of pymoo through its ask and tell interface.
+#
+# Last rev: 11/12/2026
+
 import importlib
 import logging
 import numpy as np
@@ -34,9 +42,15 @@ ALGORITHM_REGISTRY = {
 
 
 def _load_algorithm_class(alg_key: str) -> type:
-    """
-    Dynamically imports and returns the algorithm class from the registry.
-    """
+    '''
+    Dynamically import and return the algorithm class from the registry.
+
+    Args:
+        alg_key (str): Algorithm alias in ALGORITHM_REGISTRY, e.g., 'ga'.
+
+    Returns:
+        type: pymoo algorithm class.
+    '''
 
     if alg_key not in ALGORITHM_REGISTRY:
         raise ValueError(f"Unsupported algorithm '{alg_key}'. Available options are: {list(ALGORITHM_REGISTRY.keys())}")
@@ -53,14 +67,21 @@ def _load_algorithm_class(alg_key: str) -> type:
 
 
 class ParameterTypeRepair(Repair):
-    """
-    Selective repair operator that rounds designated continuous variables to nearest integers
-    when "discrete" parameters are defined.
+    r'''
+    Selective repair operator that rounds the "discrete" parameters to the nearest integers.
 
-    Imitates pymoo's native RoundingRepair, applied per-column based on parameter types:
+    Imitates pymoo's native RoundingRepair, applied per column based on the parameter types:
     https://github.com/anyoptimization/pymoo/blob/main/pymoo/operators/repair/rounding.py
-    """
+    '''
     def __init__(self, parameter_names: list[str], parameter_types: dict[str, str],**kwargs) -> None:
+        '''
+        Build the repair operator.
+
+        Args:
+            parameter_names (list[str]): Names of the parameters, in the order of the columns of X.
+            parameter_types (dict[str, str]): Parameter names as keys and 'discrete' or 'continuous' as values.
+            **kwargs: Extra arguments passed to pymoo's Repair.
+        '''
         super().__init__(**kwargs)
         self.parameter_names = parameter_names
         self.parameter_types = parameter_types
@@ -84,19 +105,19 @@ class ParameterTypeRepair(Repair):
 
 
 class PymooOptimizer(BaseOptimizer):
-    """
+    r'''
     Generic adapter for single-objective pymoo algorithms.
 
-    Barely any single-objective alogrithm defined in that library
-    can be used: https://pymoo.org/algorithms/list.html
+    Most single-objective algorithms of the library can be used:
+    https://pymoo.org/algorithms/list.html
 
-    The majority of optimization algorithms implemented
-    are evolutionary and population-based.
+    The majority of these optimization algorithms are evolutionary and population-based.
 
-    We use the Ask and Tell interface of the library:
-    algorithm.ask() -> returns a solution set to be evaluated.
-    algorithm.tell(solutions) -> provide evaluations to next generation.
-    """
+    The adapter uses the Ask and Tell interface of the library:
+
+    - algorithm.ask() returns a solution set to be evaluated.
+    - algorithm.tell(solutions) provides the evaluations to the next generation.
+    '''
 
     def __init__(
         self,
@@ -109,6 +130,19 @@ class PymooOptimizer(BaseOptimizer):
         seed: int | None = None,
         **algorithm_kwargs,             # Provide specific kwargs for the desired pymoo algorithm to use
     ):
+        '''
+        Build the pymoo optimizer.
+
+        Args:
+            pbounds (dict[str, tuple[float, float]]): Parameter names as keys and (min, max) bounds as values.
+            algorithm (str or Algorithm): Alias of an algorithm in ALGORITHM_REGISTRY ('ga', 'de', 'pso', 'brkga', 'cmaes', 'es') or a pymoo Algorithm instance.
+            parameter_types (dict[str, str], optional): Parameter names as keys and 'discrete' or 'continuous' as values. If None, all parameters are continuous (default: ``None``).
+            convergence_threshold (float, optional): Relative change threshold (%) defining convergence (default: ``0.1``).
+            convergence_patience (int, optional): Number of consecutive iterations below the threshold required to converge (default: ``5``).
+            max_iterations (int, optional): Maximum allowable optimization iterations (default: ``50``).
+            seed (int, optional): Seed of the pymoo algorithm (default: ``None``).
+            **algorithm_kwargs: Arguments passed to the pymoo algorithm class, e.g., pop_size.
+        '''
         super().__init__(
             pbounds=pbounds,
             parameter_types=parameter_types,
@@ -158,12 +192,22 @@ class PymooOptimizer(BaseOptimizer):
 
 
     def _fit_model(self) -> None:
-        """Pymoo manages its own search state; no surrogate is fitted."""
+        '''
+        Pymoo manages its own search state; no surrogate is fitted.
+        '''
         pass
 
 
     def suggest(self, n_samples: int | None = None) -> np.ndarray:
-        """Request the next population of candidates from pymoo."""
+        '''
+        Request the next population of candidates from pymoo.
+
+        Args:
+            n_samples (int, optional): Expected number of candidates. pymoo decides the population size, so it is only used to warn when they differ (default: ``None``).
+
+        Returns:
+            np.ndarray: Candidates with shape (pop_size, n_parameters).
+        '''
 
         if self._current_pop is not None:
             raise RuntimeError("Pending candidates must be evaluated with update() first.")
@@ -188,9 +232,13 @@ class PymooOptimizer(BaseOptimizer):
 
 
     def _on_initialize(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
-        Ingest custom initial population / warm-start data into pymoo.
-        """
+        '''
+        Ingest a custom initial population (warm-start data) into pymoo.
+
+        Args:
+            X (np.ndarray): Initial parameter values with shape (n_samples, n_parameters).
+            y (np.ndarray): Initial objective values with shape (n_samples,).
+        '''
 
         pop = Population.new("X", X)
         static_problem = StaticProblem(self.problem, F=(-y).reshape(-1, 1))
@@ -199,9 +247,13 @@ class PymooOptimizer(BaseOptimizer):
 
 
     def _on_update(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
-        Ingest newly evaluated candidates into pymoo and advance state.
-        """
+        '''
+        Ingest the newly evaluated candidates into pymoo and advance its state.
+
+        Args:
+            X (np.ndarray): Candidates returned by the latest suggest() with shape (n_samples, n_parameters).
+            y (np.ndarray): Objective values of the candidates with shape (n_samples,).
+        '''
 
         if self._current_pop is None:
             raise RuntimeError("Call suggest() before update().")
@@ -223,19 +275,25 @@ class PymooOptimizer(BaseOptimizer):
 
 
     def _get_extra_state(self) -> dict:
-        """
-        Return specific properties specific from this optimizer
-        in order to "save_checkpoint" correctly.
-        """
+        '''
+        Return the properties specific to this optimizer
+        so that save_checkpoint() stores them.
+
+        Returns:
+            dict: Algorithm, seed and pending population.
+        '''
         
         return {"algorithm": self.algorithm, "seed": self.seed, "_current_pop": self._current_pop}
 
 
     def _set_extra_state(self, state: dict) -> None:
-        """
-        Assign specific properties specific from this optimizer
-        in order to "load_checkpoint" correctly.
-        """
+        '''
+        Assign the properties specific to this optimizer
+        so that load_checkpoint() restores them.
+
+        Args:
+            state (dict): State returned by _get_extra_state().
+        '''
 
         self.algorithm = state["algorithm"]
         self.seed = state.get("seed")
@@ -244,10 +302,16 @@ class PymooOptimizer(BaseOptimizer):
 
     @classmethod
     def _build_from_checkpoint(cls, checkpoint: dict) -> "PymooOptimizer":
-        """
+        '''
         Provide the specific class constructor for this optimizer so that
-        the class can be properly restored when "load_checkpoint".
-        """
+        the class can be properly restored by load_checkpoint().
+
+        Args:
+            checkpoint (dict): Checkpoint data as written by save_checkpoint().
+
+        Returns:
+            PymooOptimizer: New optimizer instance.
+        '''
 
         extra = checkpoint.get("extra_state", {})
         optimizer = cls(

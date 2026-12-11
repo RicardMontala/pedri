@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Bayesian Optimizer.
+#
+# Bayesian optimization with a BoTorch Gaussian process and the qLogExpectedImprovement acquisition.
+#
+# Last rev: 11/12/2026
+
 import os
 import logging
 import numpy as np
@@ -19,9 +27,10 @@ logger = logging.getLogger(__name__)
 
 
 class BayesianOptimizer(BaseOptimizer):
-    """
+    r'''
     Bayesian Optimization using BoTorch SingleTaskGP and qLogExpectedImprovement.
-    """
+    Discrete parameters are optimized as integers between their bounds.
+    '''
 
     def __init__(
         self,
@@ -33,6 +42,18 @@ class BayesianOptimizer(BaseOptimizer):
         dtype: torch.dtype = torch.double,
         device: str | torch.device = "cpu",
     ):
+        '''
+        Build the Bayesian optimizer.
+
+        Args:
+            pbounds (dict[str, tuple[float, float]]): Parameter names as keys and (min, max) bounds as values.
+            parameter_types (dict[str, str], optional): Parameter names as keys and 'discrete' or 'continuous' as values. If None, all parameters are continuous (default: ``None``).
+            convergence_threshold (float, optional): Relative change threshold (%) defining convergence (default: ``0.1``).
+            convergence_patience (int, optional): Number of consecutive iterations below the threshold required to converge (default: ``5``).
+            max_iterations (int, optional): Maximum allowable optimization iterations (default: ``50``).
+            dtype (torch.dtype, optional): Data type of the torch tensors (default: ``torch.double``).
+            device (str or torch.device, optional): Device where the Gaussian process is fitted (default: ``"cpu"``).
+        '''
         super().__init__(
             pbounds=pbounds,
             parameter_types=parameter_types,
@@ -73,10 +94,10 @@ class BayesianOptimizer(BaseOptimizer):
 
 
     def _fit_model(self) -> None:
-        """
-        Fit the Gaussian Process regression model according
-        to the available (training_X, training_y) data.
-        """
+        '''
+        Fit the Gaussian Process regression model to the available
+        (training_X, training_y) data.
+        '''
 
         if self.training_X is None or self.training_y is None:
             return
@@ -98,19 +119,15 @@ class BayesianOptimizer(BaseOptimizer):
 
 
     def suggest(self, n_samples: int) -> np.ndarray:
-        """
+        '''
         Suggest new candidate parameter sets via qLogExpectedImprovement.
 
-        Parameters
-        ----------
-        n_samples: int
-            Desired number of new set of parameters
+        Args:
+            n_samples (int): Desired number of new parameter sets.
 
-        Returns
-        -------
-        candidates: np.ndarray
-            Contains the new set of parameters, i.e, (n_samples, m_parameters)
-        """
+        Returns:
+            np.ndarray: New parameter sets with shape (n_samples, n_parameters).
+        '''
         
         if self.model is None or self.training_y is None:
             raise RuntimeError("The Bayesian model has not been initialized.")
@@ -147,23 +164,15 @@ class BayesianOptimizer(BaseOptimizer):
 
 
     def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        """
-        Predict the target values for the given input points.
+        '''
+        Predict the objective values for the given input points with the Gaussian process.
 
-        Parameters
-        ----------
-        X: np.ndarray
-            N input points with shape (N, n_parameters).
+        Args:
+            X (np.ndarray): Input points with shape (n_points, n_parameters).
 
-        Returns
-        -------
-        mean: np.ndarray
-            Predicted mean target values with shape (N,).
-
-        std: np.ndarray
-            Standard deviation of the target values with shape (N,).
-        
-        """
+        Returns:
+            tuple[np.ndarray, np.ndarray]: Predicted mean and standard deviation, each with shape (n_points,).
+        '''
 
         if self.model is None:
             raise RuntimeError("The GP model has not been initialized.")
@@ -182,20 +191,29 @@ class BayesianOptimizer(BaseOptimizer):
 
 
     def _get_extra_state(self) -> dict:
-        """
-        Return specific properties specific from this optimizer
-        in order to "save_checkpoint" correctly.
-        """
+        '''
+        Return the properties specific to this optimizer
+        so that save_checkpoint() stores them.
+
+        Returns:
+            dict: Data type and device.
+        '''
         
         return {"dtype": self.dtype,"device": str(self.device)}
 
 
     @classmethod
     def _build_from_checkpoint(cls, checkpoint: dict) -> "BayesianOptimizer":
-        """
+        '''
         Provide the specific class constructor for this optimizer so that
-        the class can be properly restored when "load_checkpoint".
-        """
+        the class can be properly restored by load_checkpoint().
+
+        Args:
+            checkpoint (dict): Checkpoint data as written by save_checkpoint().
+
+        Returns:
+            BayesianOptimizer: New optimizer instance.
+        '''
 
         extra = checkpoint.get("extra_state", {})
         return cls(

@@ -1,3 +1,11 @@
+#!/usr/bin/env python
+#
+# PEDRI Base Optimizer.
+#
+# Abstract base class with the dataset, convergence and checkpoint logic shared by all optimizers.
+#
+# Last rev: 11/12/2026
+
 from abc import ABC, abstractmethod
 import logging
 import os
@@ -8,12 +16,12 @@ logger = logging.getLogger(__name__)
 
 
 class BaseOptimizer(ABC):
-    """
+    r'''
     Abstract Base Class for all PEDRI optimizers.
-    
-    Provides standardized convergence checking, dataset tracking, and 
-    checkpoint management for optimization runs.
-    """
+
+    Provides standardized convergence checking, dataset tracking, and
+    checkpoint management for optimization runs. The optimizers maximize the objective.
+    '''
 
     def __init__(
         self,
@@ -23,27 +31,16 @@ class BaseOptimizer(ABC):
         convergence_patience: int = 5,
         max_iterations: int = 50,
     ):
-        """
-        Parameters
-        ----------
-        pbounds: dict
-            Dictionary with parameter names as keys and (min, max) bounds as values.
-            e.g. {'A_DC': [-1.0, 1.0], 'A':[0, 0.5], 'f':[0.1, 1.0]}
-        
-        parameter_types: dict
-            Dictionary with parameter names as keys and parameter type ('discrete' or
-            'continuous') as values. If not provided (None), it sets continuous to all.
-            e.g. {'A_DC': 'continuous', 'A': 'continuous', 'f': 'continuous'}
+        '''
+        Build the optimizer.
 
-        convergence_threshold: float
-            Relative change threshold (%) defining convergence.
-    
-        convergence_patience: int
-            Number of consecutive iterations below threshold required to converge.
-
-        max_iterations: int
-            Maximum allowable optimization iterations.
-        """
+        Args:
+            pbounds (dict[str, tuple[float, float]]): Parameter names as keys and (min, max) bounds as values, e.g., ``{'A_DC': (-1.0, 1.0), 'A': (0, 0.5), 'f': (0.1, 1.0)}``.
+            parameter_types (dict[str, str], optional): Parameter names as keys and parameter type ('discrete' or 'continuous') as values, e.g., ``{'A_DC': 'continuous', 'A': 'continuous', 'f': 'discrete'}``. If None, all parameters are continuous (default: ``None``).
+            convergence_threshold (float, optional): Relative change threshold (%) defining convergence (default: ``0.1``).
+            convergence_patience (int, optional): Number of consecutive iterations below the threshold required to converge (default: ``5``).
+            max_iterations (int, optional): Maximum allowable optimization iterations (default: ``50``).
+        '''
 
         self.pbounds = pbounds
         self.parameter_names = list(pbounds)
@@ -80,63 +77,76 @@ class BaseOptimizer(ABC):
     # ------------------------------------------------------------------
     @abstractmethod
     def suggest(self, n_samples: int) -> np.ndarray:
-        """
+        '''
         Suggest the next batch of parameter candidates to evaluate.
 
-        Parameters
-        ----------
-        n_samples: int
-            Number of new evaluations requested.
+        Args:
+            n_samples (int): Number of new evaluations requested.
 
-        Returns
-        -------
-        np.ndarray
-            Array of shape (n_samples, n_parameters) containing candidate points.
-        """
+        Returns:
+            np.ndarray: Candidate points with shape (n_samples, n_parameters).
+        '''
 
         pass
 
 
     def _fit_model(self) -> None:
-        """
+        '''
         Internal routine to train/refit the underlying surrogate model.
         Override only in model-based subclasses (e.g., Bayesian Optimization).
-        """
+        '''
 
         pass
 
 
     def _on_initialize(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
+        '''
         Hook called during initialize() for algorithm-specific state updates.
-        """
+
+        Args:
+            X (np.ndarray): Initial parameter values with shape (n_samples, n_parameters).
+            y (np.ndarray): Initial objective values with shape (n_samples,).
+        '''
 
         pass
 
 
     def _on_update(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
+        '''
         Hook called during update() for algorithm-specific state updates.
-        """
+
+        Args:
+            X (np.ndarray): New parameter values with shape (n_samples, n_parameters).
+            y (np.ndarray): New objective values with shape (n_samples,).
+        '''
 
         pass
 
 
     def _get_extra_state(self) -> dict:
-        """
-        Function called inside "save_checkpoint".
+        '''
+        Function called inside save_checkpoint().
         Override to return an optimizer-specific state dictionary.
-        """
+
+        Returns:
+            dict: Optimizer-specific state.
+        '''
 
         return {}
 
 
     @classmethod
     def _build_from_checkpoint(cls, checkpoint: dict) -> "BaseOptimizer":
-        """
-        Factory method to construct the instance during load_checkpoint.
+        '''
+        Factory method to construct the instance during load_checkpoint().
         Include all the parameters required to initialize the desired optimizer class.
-        """
+
+        Args:
+            checkpoint (dict): Checkpoint data as written by save_checkpoint().
+
+        Returns:
+            BaseOptimizer: New optimizer instance.
+        '''
 
         return cls(
             pbounds=checkpoint["pbounds"],
@@ -151,17 +161,13 @@ class BaseOptimizer(ABC):
     # Shared functionalities across all subclasses
     # ------------------------------------------------------------------
     def initialize(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
+        '''
         Initialize the optimizer with an initial dataset.
-        
-        Parameters
-        ----------
-        X: np.ndarray
-            Set of parameter values to train the model (N_samples, n_parameters).
-    
-        y: np.ndarray
-            Set of objective values to train the model (N_samples,).
-        """
+
+        Args:
+            X (np.ndarray): Parameter values to train the model with shape (n_samples, n_parameters).
+            y (np.ndarray): Objective values to train the model with shape (n_samples,).
+        '''
 
         self.training_X = np.asarray(X, dtype=np.float64)
         self.training_y = np.asarray(y, dtype=np.float64).reshape(-1, 1)
@@ -172,17 +178,13 @@ class BaseOptimizer(ABC):
 
 
     def update(self, X: np.ndarray, y: np.ndarray) -> None:
-        """
+        '''
         Update the optimizer with newly evaluated solver samples.
-        
-        Parameters
-        ----------
-        X: np.ndarray
-            New set of parameter values to train the model (N_samples, n_parameters).
-    
-        y: np.ndarray
-            New set of objective values to train the model (N_samples,).
-        """
+
+        Args:
+            X (np.ndarray): New parameter values to train the model with shape (n_samples, n_parameters).
+            y (np.ndarray): New objective values to train the model with shape (n_samples,).
+        '''
     
         X_arr = np.asarray(X, dtype=np.float64)
         y_arr = np.asarray(y, dtype=np.float64).reshape(-1, 1)
@@ -200,17 +202,12 @@ class BaseOptimizer(ABC):
 
 
     def get_best(self) -> tuple[np.ndarray, float]:
-        """
-        Return best observed parameters and objective value.
-        
-        Returns
-        -------
-        best_X: np.ndarray
-            Parameters corresponding to the best observed objective, with shape (n_parameters,).
+        '''
+        Return the best observed parameters and objective value.
 
-        best_y: float
-            Best observed objective value
-        """
+        Returns:
+            tuple[np.ndarray, float]: Parameters of the best observed objective with shape (n_parameters,), and the best observed objective value.
+        '''
 
         if self.training_y is None or len(self.training_y) == 0:
             raise RuntimeError("Optimizer has no evaluated dataset.")
@@ -220,17 +217,12 @@ class BaseOptimizer(ABC):
 
 
     def get_dataset(self) -> tuple[np.ndarray, np.ndarray]:
-        """
-        Return complete evaluated parameter and objective history.
-        
-        Returns
-        -------
-        training_X: np.ndarray
-            All observed parameter values with shape (N_samples, n_parameters).
+        '''
+        Return the complete evaluated parameter and objective history.
 
-        training_y: np.ndarray
-            Observed objective values with shape (N_samples,).
-        """
+        Returns:
+            tuple[np.ndarray, np.ndarray]: All observed parameter values with shape (n_samples, n_parameters), and the observed objective values with shape (n_samples,).
+        '''
 
         if self.training_X is None or self.training_y is None:
             return np.empty((0, self.n_parameters)), np.empty((0,))
@@ -239,10 +231,13 @@ class BaseOptimizer(ABC):
 
 
     def get_iter(self) -> int:
-        """
-        Return current iteration index (0 represents initial evaluation),
+        '''
+        Return the current iteration index, where 0 is the initial evaluation,
         i.e., [initial, iter1, iter2, iter3, ...].
-        """
+
+        Returns:
+            int: Current iteration index.
+        '''
 
         return max(0, len(self.best_history) - 1)
 
@@ -251,17 +246,14 @@ class BaseOptimizer(ABC):
     # Convergence Tracking
     # ------------------------------------------------------------------
     def check_convergence(self) -> bool:
-        """
-        Check whether convergence criterion or max iterations have been reached.
-        
-        Returns
-        -------
-        bool
-           True if the convergence criterion has been reached.
-            This is fulfilled when the "relative_change" is maintained
-            below the "convergence_threshold" during more than "convergence_patience"
-            BO iterations.
-        """
+        '''
+        Check whether the convergence criterion or the maximum number of iterations has been reached.
+        The criterion is met when the relative change of the best objective stays below
+        convergence_threshold for convergence_patience consecutive iterations.
+
+        Returns:
+            bool: True if the optimization has converged or reached max_iterations.
+        '''
 
         if len(self.best_history) < 2:
             logger.info("Convergence check skipped: single evaluation state.")
@@ -295,17 +287,13 @@ class BaseOptimizer(ABC):
     # Checkpointing
     # ------------------------------------------------------------------
     def save_checkpoint(self, path: str = "./", dump2csv: bool = False) -> None:
-        """
-        Save optimizer state using dill formatting. The file is called checkpoint.dill.
-        
-        Parameters
-        ----------
-        path: sting, optional
-            Directory where the checkpoint file will be stored.
+        '''
+        Save the optimizer state with dill in a file called checkpoint.dill.
 
-        dump2csv: bool, optional
-            If True, also save the training dataset to a CSV file.
-        """
+        Args:
+            path (str, optional): Directory where the checkpoint file will be stored (default: ``"./"``).
+            dump2csv (bool, optional): If True, also save the training dataset to checkpoint.csv (default: ``False``).
+        '''
 
         os.makedirs(path, exist_ok=True)
         checkpoint_data = {
@@ -342,15 +330,16 @@ class BaseOptimizer(ABC):
 
     @classmethod
     def load_checkpoint(cls, path: str = "./") -> "BaseOptimizer":
-        """
-        Universal checkpoint loader. Reads saved state and restores 
+        '''
+        Universal checkpoint loader. Reads the saved state and restores
         the specific optimizer subclass automatically.
 
-        Parameters
-        ----------
-        path: str, optional
-            Directory where the checkpoint file is stored.
-        """
+        Args:
+            path (str, optional): Directory where the checkpoint file is stored (default: ``"./"``).
+
+        Returns:
+            BaseOptimizer: Restored optimizer.
+        '''
 
         dill_path = os.path.join(path, "checkpoint.dill")
         if not os.path.exists(dill_path):

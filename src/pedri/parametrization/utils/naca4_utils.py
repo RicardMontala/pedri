@@ -1,8 +1,12 @@
-import numpy as np
+#!/usr/bin/env python
+#
+# PEDRI NACA 4-digit utilities.
+#
+# Generic utilities for NACA 4-digit airfoils.
+#
+# Last rev: 11/12/2026
 
-"""
-Generic utils for NACA 4-digits airfoils
-"""
+import numpy as np
 
 # http://airfoiltools.com/airfoil/naca4digit
 # Closed-trailing-edge thickness coefficients
@@ -15,27 +19,17 @@ a4 = -0.1036
 
 def naca4_surface(x_coord:np.ndarray, m: int, p: int, t: int):
     '''
-    For a given list of x-coordinates and NACA parameters, find the
-    corresponding y-coordinates describing the NACA airfoil surface.
+    For the given x coordinates and NACA parameters, find the
+    coordinates of the NACA airfoil surface.
 
-    Parameters
-    ----------
-    x_coord : np.ndarray
-        Chordwise coordinates normalized by the chord, x/c, in [0, 1].
-        Must be sorted in ascending order.
-    m: int
-        NACA 1st digit M: Maximum camber devided by 100.
-    p: int
-        NACA 2nd digit P: Position of maximum camber devided by 10.
-    t: int
-        NACA 3rd and 4th digits tt: Maximum thickness devided by 100.
+    Args:
+        x_coord (np.ndarray): Chordwise coordinates normalized by the chord, x/c, in [0, 1], sorted in ascending order, with shape (n_points,).
+        m (int): NACA 1st digit: maximum camber times 100.
+        p (int): NACA 2nd digit: position of the maximum camber times 10.
+        t (int): NACA 3rd and 4th digits: maximum thickness times 100.
 
-    Returns
-    -------
-    x : ndarray
-        Chordwise coordinates of the closed airfoil contour.
-    y : ndarray
-        Normalized vertical coordinates of the airfoil contour.
+    Returns:
+        np.ndarray: xy coordinates of the closed airfoil contour, ordered TE -> upper -> LE -> lower -> TE, with shape (2*n_points - 1, 2).
     '''
 
     # Obtain physical parameters from NACA digits
