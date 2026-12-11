@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>pedri &#8212; PEDRI  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=de90da8b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/pedri';</script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="pedri.optimizer" href="pedri.optimizer.html" />
+    <link rel="prev" title="pedri" href="modules.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2.0" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">PEDRI</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="modules.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/RicardMontala/pedri" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="modules.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../install.html">
+    Installation
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/RicardMontala/pedri" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 current active has-children"><a class="current reference internal" href="#">pedri</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html">pedri.optimizer</a></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="pedri.parametrization.html">pedri.parametrization</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html">pedri.parametrization.utils namespace</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html">pedri.solver</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.utils.html">pedri.utils namespace</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="modules.html" class="nav-link">pedri</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">pedri</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="pedri">
+<h1>pedri<a class="headerlink" href="#pedri" title="Link to this heading">#</a></h1>
+<section id="subpackages">
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="pedri.optimizer.html">pedri.optimizer</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html#module-pedri.optimizer.base_optimizer">pedri.optimizer.base_optimizer module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.__init__"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.suggest"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.suggest()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.initialize"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.initialize()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.update"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.update()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.get_best"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.get_best()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.get_dataset"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.get_dataset()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.get_iter"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.get_iter()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.check_convergence"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.check_convergence()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.save_checkpoint"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.save_checkpoint()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.load_checkpoint"><code class="docutils literal notranslate"><span class="pre">BaseOptimizer.load_checkpoint()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html#module-pedri.optimizer.bayesian_optimizer">pedri.optimizer.bayesian_optimizer module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.bayesian_optimizer.BayesianOptimizer"><code class="docutils literal notranslate"><span class="pre">BayesianOptimizer</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.bayesian_optimizer.BayesianOptimizer.__init__"><code class="docutils literal notranslate"><span class="pre">BayesianOptimizer.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.bayesian_optimizer.BayesianOptimizer.suggest"><code class="docutils literal notranslate"><span class="pre">BayesianOptimizer.suggest()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.bayesian_optimizer.BayesianOptimizer.predict"><code class="docutils literal notranslate"><span class="pre">BayesianOptimizer.predict()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html#module-pedri.optimizer.pymoo_optimizer">pedri.optimizer.pymoo_optimizer module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.ParameterTypeRepair"><code class="docutils literal notranslate"><span class="pre">ParameterTypeRepair</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.ParameterTypeRepair.__init__"><code class="docutils literal notranslate"><span class="pre">ParameterTypeRepair.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer"><code class="docutils literal notranslate"><span class="pre">PymooOptimizer</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer.__init__"><code class="docutils literal notranslate"><span class="pre">PymooOptimizer.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer.suggest"><code class="docutils literal notranslate"><span class="pre">PymooOptimizer.suggest()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.optimizer.html#module-pedri.optimizer">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pedri.parametrization.html">pedri.parametrization</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#subpackages">Subpackages</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html">pedri.parametrization.utils namespace</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.utils.html#submodules">Submodules</a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.utils.html#module-pedri.parametrization.utils.bezier_utils">pedri.parametrization.utils.bezier_utils module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.utils.html#module-pedri.parametrization.utils.generic_utils">pedri.parametrization.utils.generic_utils module</a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.utils.html#module-pedri.parametrization.utils.naca4_utils">pedri.parametrization.utils.naca4_utils module</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#module-pedri.parametrization.base">pedri.parametrization.base module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.base.BaseParametrization"><code class="docutils literal notranslate"><span class="pre">BaseParametrization</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.__init__"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.get_initial_parameters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.generate_geometry()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.generate_perturbed_geometry"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.generate_perturbed_geometry()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#module-pedri.parametrization.bezier">pedri.parametrization.bezier module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization"><code class="docutils literal notranslate"><span class="pre">BezierParametrization</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.__init__"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.get_initial_parameters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.get_design_bounds"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.get_design_bounds()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.generate_geometry()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.transform_ctlpts"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.transform_ctlpts()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.bezier_airfoil"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.bezier_airfoil()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#module-pedri.parametrization.naca4">pedri.parametrization.naca4 module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.__init__"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.get_initial_parameters()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.generate_geometry()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.html#module-pedri.parametrization">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pedri.solver.html">pedri.solver</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#module-pedri.solver.analytical_solver">pedri.solver.analytical_solver module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.solver.html#pedri.solver.analytical_solver.AnalyticalSolver"><code class="docutils literal notranslate"><span class="pre">AnalyticalSolver</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.analytical_solver.AnalyticalSolver.__init__"><code class="docutils literal notranslate"><span class="pre">AnalyticalSolver.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.analytical_solver.AnalyticalSolver.run"><code class="docutils literal notranslate"><span class="pre">AnalyticalSolver.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#module-pedri.solver.base_solver">pedri.solver.base_solver module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver"><code class="docutils literal notranslate"><span class="pre">BaseSolver</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver.__init__"><code class="docutils literal notranslate"><span class="pre">BaseSolver.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver.run"><code class="docutils literal notranslate"><span class="pre">BaseSolver.run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver.evaluate"><code class="docutils literal notranslate"><span class="pre">BaseSolver.evaluate()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#module-pedri.solver.neuralfoil_solver">pedri.solver.neuralfoil_solver module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.solver.html#pedri.solver.neuralfoil_solver.NeuralFoilSolver"><code class="docutils literal notranslate"><span class="pre">NeuralFoilSolver</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.neuralfoil_solver.NeuralFoilSolver.__init__"><code class="docutils literal notranslate"><span class="pre">NeuralFoilSolver.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.neuralfoil_solver.NeuralFoilSolver.run"><code class="docutils literal notranslate"><span class="pre">NeuralFoilSolver.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#module-pedri.solver.sod2d_solver">pedri.solver.sod2d_solver module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.solver.html#pedri.solver.sod2d_solver.SOD2DSolver"><code class="docutils literal notranslate"><span class="pre">SOD2DSolver</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.sod2d_solver.SOD2DSolver.__init__"><code class="docutils literal notranslate"><span class="pre">SOD2DSolver.__init__()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.sod2d_solver.SOD2DSolver.run"><code class="docutils literal notranslate"><span class="pre">SOD2DSolver.run()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="pedri.solver.html#pedri.solver.sod2d_solver.SOD2DSolver.postprocess"><code class="docutils literal notranslate"><span class="pre">SOD2DSolver.postprocess()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.solver.html#module-pedri.solver">Module contents</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="pedri.utils.html">pedri.utils namespace</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="pedri.utils.html#submodules">Submodules</a></li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.utils.html#module-pedri.utils.geom_check">pedri.utils.geom_check module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.utils.html#pedri.utils.geom_check.is_valid_airfoil"><code class="docutils literal notranslate"><span class="pre">is_valid_airfoil()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="pedri.utils.html#module-pedri.utils.plotting">pedri.utils.plotting module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="pedri.utils.html#pedri.utils.plotting.plot_parameter_slice"><code class="docutils literal notranslate"><span class="pre">plot_parameter_slice()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pedri.utils.html#pedri.utils.plotting.plot_convergence"><code class="docutils literal notranslate"><span class="pre">plot_convergence()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">#</a></h2>
+</section>
+<section id="module-pedri.base_experiment">
+<span id="pedri-base-experiment-module"></span><h2>pedri.base_experiment module<a class="headerlink" href="#module-pedri.base_experiment" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pedri.base_experiment.</span></span><span class="sig-name descname"><span class="pre">Experiment</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">optimizer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer" title="pedri.optimizer.base_optimizer.BaseOptimizer"><span class="pre">BaseOptimizer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver" title="pedri.solver.base_solver.BaseSolver"><span class="pre">BaseSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">experiment_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'pedri_exp'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'./checkpoints'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_checkpoint_step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_iteration_end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#pedri.base_experiment.Experiment" title="pedri.base_experiment.Experiment"><span class="pre">Experiment</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Orchestrates the PEDRI optimization pipeline by tying together an Optimizer
+and a Solver into an automated iterative optimization loop.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">optimizer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer" title="pedri.optimizer.base_optimizer.BaseOptimizer"><span class="pre">BaseOptimizer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver" title="pedri.solver.base_solver.BaseSolver"><span class="pre">BaseSolver</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">experiment_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'pedri_exp'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'./checkpoints'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_checkpoint_step</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_iteration_end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#pedri.base_experiment.Experiment" title="pedri.base_experiment.Experiment"><span class="pre">Experiment</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment.__init__" title="Link to this definition">#</a></dt>
+<dd><p>Build an experiment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>optimizer</strong> (<a class="reference internal" href="pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer" title="pedri.optimizer.base_optimizer.BaseOptimizer"><em>BaseOptimizer</em></a>) – Configured PEDRI optimizer instance.</p></li>
+<li><p><strong>solver</strong> (<a class="reference internal" href="pedri.solver.html#pedri.solver.base_solver.BaseSolver" title="pedri.solver.base_solver.BaseSolver"><em>BaseSolver</em></a>) – Configured PEDRI solver instance.</p></li>
+<li><p><strong>batch_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of candidate evaluations per iteration (default: <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>experiment_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Identifier for logging and checkpoint naming (default: <code class="docutils literal notranslate"><span class="pre">&quot;pedri_exp&quot;</span></code>).</p></li>
+<li><p><strong>checkpoint_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>optional</em>) – Directory path to store the checkpoint state (default: <code class="docutils literal notranslate"><span class="pre">&quot;./checkpoints&quot;</span></code>).</p></li>
+<li><p><strong>save_checkpoint_step</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Frequency (in iterations) at which checkpoints are saved (default: <code class="docutils literal notranslate"><span class="pre">1</span></code>).</p></li>
+<li><p><strong>on_iteration_end</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Callback executed at the end of every iteration with the experiment as argument, e.g., for plotting (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>seed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Seed for the Latin Hypercube Sampling of the initial samples, to reproduce runs (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment.generate_initial_samples">
+<span class="sig-name descname"><span class="pre">generate_initial_samples</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment.generate_initial_samples"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment.generate_initial_samples" title="Link to this definition">#</a></dt>
+<dd><p>Generate parameter candidates across the bounds using Latin Hypercube Sampling (LHS),
+which gives a good coverage of the parameter space. Discrete parameters are rounded
+to integers. The randomness is controlled by the experiment seed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of initial candidates to generate.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Candidates with shape (n_samples, d), where d is the dimension of the
+parameter space (defined by the optimizer bounds).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment.initialize">
+<span class="sig-name descname"><span class="pre">initialize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X_init</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_initial_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment.initialize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment.initialize" title="Link to this definition">#</a></dt>
+<dd><p>Initialize the experiment dataset. Runs the solver on the initial parameter set
+if the optimizer has no existing data, and saves a checkpoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>X_init</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Initial parameter sets with shape (n_samples, n_parameters). If None, they are generated with LHS (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+<li><p><strong>n_initial_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of LHS samples to generate when X_init is not given (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment.step">
+<span class="sig-name descname"><span class="pre">step</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment.step"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment.step" title="Link to this definition">#</a></dt>
+<dd><p>Run a single optimization iteration:</p>
+<ol class="arabic simple">
+<li><p>Suggest the next candidates.</p></li>
+<li><p>Evaluate the candidates with the solver.</p></li>
+<li><p>Update the optimizer state.</p></li>
+<li><p>Call the user callback, if defined.</p></li>
+<li><p>Check convergence.</p></li>
+<li><p>Save a checkpoint (according to the checkpoint frequency, and always at the last iteration).</p></li>
+</ol>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>True if the optimization has converged or reached the maximum number of iterations.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.base_experiment.Experiment.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_initial_samples</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/base_experiment.html#Experiment.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.base_experiment.Experiment.run" title="Link to this definition">#</a></dt>
+<dd><p>Execute the full optimization workflow until convergence or the maximum number of iterations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>n_initial_samples</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of LHS samples used to initialize the optimizer when it has no data yet (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Best parameter vector found and best objective value achieved.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[np.ndarray, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-pedri">
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-pedri" title="Link to this heading">#</a></h2>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev"
+       href="modules.html"
+       title="previous page">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">previous</p>
+        <p class="prev-next-title">pedri</p>
+      </div>
+    </a>
+    <a class="right-next"
+       href="pedri.optimizer.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">pedri.optimizer</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#subpackages">Subpackages</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#submodules">Submodules</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pedri.base_experiment">pedri.base_experiment module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment"><code class="docutils literal notranslate"><span class="pre">Experiment</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment.__init__"><code class="docutils literal notranslate"><span class="pre">Experiment.__init__()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment.generate_initial_samples"><code class="docutils literal notranslate"><span class="pre">Experiment.generate_initial_samples()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment.initialize"><code class="docutils literal notranslate"><span class="pre">Experiment.initialize()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment.step"><code class="docutils literal notranslate"><span class="pre">Experiment.step()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.base_experiment.Experiment.run"><code class="docutils literal notranslate"><span class="pre">Experiment.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pedri">Module contents</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+
+  
+  <div class="tocsection editthispage">
+    <a href="https://github.com/RicardMontala/pedri/edit/main/docs/source/api/pedri.rst">
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
+  </div>
+</div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="../_sources/api/pedri.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>

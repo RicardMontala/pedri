@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../../" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pedri.optimizer.pymoo_optimizer &#8212; PEDRI  documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../../_static/styles/theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+<link href="../../../_static/styles/pydata-sphinx-theme.css?digest=8878045cc6db502f8baf" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=de90da8b" />
+  
+  <!-- So that users can add custom icons -->
+  <script src="../../../_static/scripts/fontawesome.js?digest=8878045cc6db502f8baf"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf" />
+<link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf" />
+
+    <script src="../../../_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="../../../_static/doctools.js?v=9a2dae69"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/pedri/optimizer/pymoo_optimizer';</script>
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.2.0" />
+  </head>
+  
+  
+  <body data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode="">
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../../index.html">
+  
+  
+  
+  
+  
+  
+    <p class="title logo__title">PEDRI</p>
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/modules.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../install.html">
+    Installation
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/RicardMontala/pedri" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../api/modules.html">
+    API reference
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../../install.html">
+    Installation
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button pst-js-only" aria-label="Color mode" data-bs-title="Color mode"  data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <i class="theme-switch fa-solid fa-sun                fa-lg" data-mode="light" title="Light"></i>
+  <i class="theme-switch fa-solid fa-moon               fa-lg" data-mode="dark"  title="Dark"></i>
+  <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"  title="System Settings"></i>
+</button></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/RicardMontala/pedri" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-square-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">pedri.optimizer.pymoo_optimizer</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <h1>Source code for pedri.optimizer.pymoo_optimizer</h1><div class="highlight"><pre>
+<span></span><span class="ch">#!/usr/bin/env python</span>
+<span class="c1">#</span>
+<span class="c1"># PEDRI Pymoo Optimizer.</span>
+<span class="c1">#</span>
+<span class="c1"># Adapter for the single-objective algorithms of pymoo through its ask and tell interface.</span>
+<span class="c1">#</span>
+<span class="c1"># Last rev: 11/12/2026</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">importlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># https://pymoo.org/index.html</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">Problem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.evaluator</span><span class="w"> </span><span class="kn">import</span> <span class="n">Evaluator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.population</span><span class="w"> </span><span class="kn">import</span> <span class="n">Population</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.problems.static</span><span class="w"> </span><span class="kn">import</span> <span class="n">StaticProblem</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.termination</span><span class="w"> </span><span class="kn">import</span> <span class="n">NoTermination</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.algorithm</span><span class="w"> </span><span class="kn">import</span> <span class="n">Algorithm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pymoo.core.repair</span><span class="w"> </span><span class="kn">import</span> <span class="n">Repair</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.optimizer.base_optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOptimizer</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<span class="c1"># Already tested classes from pymoo: https://pymoo.org/algorithms/list.html</span>
+<span class="c1"># Strict mapping: "alias": ("module.path", "ClassName")</span>
+<span class="n">ALGORITHM_REGISTRY</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="c1"># Single-objective algorithms (soo.nonconvex)</span>
+    <span class="s2">"ga"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.ga"</span><span class="p">,</span> <span class="s2">"GA"</span><span class="p">),</span>
+    <span class="s2">"de"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.de"</span><span class="p">,</span> <span class="s2">"DE"</span><span class="p">),</span>
+    <span class="s2">"pso"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.pso"</span><span class="p">,</span> <span class="s2">"PSO"</span><span class="p">),</span>
+    <span class="s2">"brkga"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.brkga"</span><span class="p">,</span> <span class="s2">"BRKGA"</span><span class="p">),</span>
+    <span class="c1">#"nelder": ("pymoo.algorithms.soo.nonconvex.nelder", "NelderMead"),</span>
+    <span class="c1">#"pattern": ("pymoo.algorithms.soo.nonconvex.pattern", "PatternSearch"),</span>
+    <span class="s2">"cmaes"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.cmaes"</span><span class="p">,</span> <span class="s2">"CMAES"</span><span class="p">),</span>
+    <span class="s2">"es"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"pymoo.algorithms.soo.nonconvex.es"</span><span class="p">,</span> <span class="s2">"ES"</span><span class="p">),</span>
+
+    <span class="c1"># Multi-objective algorithms (moo)</span>
+<span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_algorithm_class</span><span class="p">(</span><span class="n">alg_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Dynamically import and return the algorithm class from the registry.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        alg_key (str): Algorithm alias in ALGORITHM_REGISTRY, e.g., 'ga'.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        type: pymoo algorithm class.</span>
+<span class="sd">    '''</span>
+
+    <span class="k">if</span> <span class="n">alg_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">ALGORITHM_REGISTRY</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported algorithm '</span><span class="si">{</span><span class="n">alg_key</span><span class="si">}</span><span class="s2">'. Available options are: </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">ALGORITHM_REGISTRY</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">module_path</span><span class="p">,</span> <span class="n">class_name</span> <span class="o">=</span> <span class="n">ALGORITHM_REGISTRY</span><span class="p">[</span><span class="n">alg_key</span><span class="p">]</span>
+    
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">mod</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">import_module</span><span class="p">(</span><span class="n">module_path</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="s2"> algorithm from pymoo selected."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">class_name</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="p">(</span><span class="ne">ImportError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to load '</span><span class="si">{</span><span class="n">class_name</span><span class="si">}</span><span class="s2">' from '</span><span class="si">{</span><span class="n">module_path</span><span class="si">}</span><span class="s2">'."</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">err</span>
+
+
+<div class="viewcode-block" id="ParameterTypeRepair">
+<a class="viewcode-back" href="../../../api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.ParameterTypeRepair">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ParameterTypeRepair</span><span class="p">(</span><span class="n">Repair</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">'''</span>
+<span class="sd">    Selective repair operator that rounds the "discrete" parameters to the nearest integers.</span>
+
+<span class="sd">    Imitates pymoo's native RoundingRepair, applied per column based on the parameter types:</span>
+<span class="sd">    https://github.com/anyoptimization/pymoo/blob/main/pymoo/operators/repair/rounding.py</span>
+<span class="sd">    '''</span>
+<div class="viewcode-block" id="ParameterTypeRepair.__init__">
+<a class="viewcode-back" href="../../../api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.ParameterTypeRepair.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">parameter_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">parameter_types</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Build the repair operator.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            parameter_names (list[str]): Names of the parameters, in the order of the columns of X.</span>
+<span class="sd">            parameter_types (dict[str, str]): Parameter names as keys and 'discrete' or 'continuous' as values.</span>
+<span class="sd">            **kwargs: Extra arguments passed to pymoo's Repair.</span>
+<span class="sd">        '''</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameter_names</span> <span class="o">=</span> <span class="n">parameter_names</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">parameter_types</span> <span class="o">=</span> <span class="n">parameter_types</span>
+
+        <span class="c1"># Pre-compute integer column indices for fast vectorized rounding</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">discrete_indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span>
+            <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">parameter_names</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">parameter_types</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"discrete"</span>
+        <span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span></div>
+
+
+    <span class="c1"># This is called after the creation of each new population if this Repair operator is provided</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_do</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">,</span> <span class="n">Z</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+        <span class="c1"># Extract X (handles both Population container and raw 2D array)</span>
+        <span class="n">X</span> <span class="o">=</span> <span class="n">Z</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"X"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">Z</span><span class="p">,</span> <span class="s2">"get"</span><span class="p">)</span> <span class="k">else</span> <span class="n">Z</span>
+
+        <span class="c1"># Vectorized rounding across all integer columns simultaneously</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">discrete_indices</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">X</span><span class="p">[:,</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_indices</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">around</span><span class="p">(</span><span class="n">X</span><span class="p">[:,</span> <span class="bp">self</span><span class="o">.</span><span class="n">discrete_indices</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="n">Z</span></div>
+
+
+
+<div class="viewcode-block" id="PymooOptimizer">
+<a class="viewcode-back" href="../../../api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">PymooOptimizer</span><span class="p">(</span><span class="n">BaseOptimizer</span><span class="p">):</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">'''</span>
+<span class="sd">    Generic adapter for single-objective pymoo algorithms.</span>
+
+<span class="sd">    Most single-objective algorithms of the library can be used:</span>
+<span class="sd">    https://pymoo.org/algorithms/list.html</span>
+
+<span class="sd">    The majority of these optimization algorithms are evolutionary and population-based.</span>
+
+<span class="sd">    The adapter uses the Ask and Tell interface of the library:</span>
+
+<span class="sd">    - algorithm.ask() returns a solution set to be evaluated.</span>
+<span class="sd">    - algorithm.tell(solutions) provides the evaluations to the next generation.</span>
+<span class="sd">    '''</span>
+
+<div class="viewcode-block" id="PymooOptimizer.__init__">
+<a class="viewcode-back" href="../../../api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer.__init__">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">pbounds</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]],</span>
+        <span class="n">algorithm</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Algorithm</span><span class="p">,</span>
+        <span class="n">parameter_types</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">convergence_threshold</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.1</span><span class="p">,</span>
+        <span class="n">convergence_patience</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
+        <span class="n">max_iterations</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">,</span>
+        <span class="n">seed</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">algorithm_kwargs</span><span class="p">,</span>             <span class="c1"># Provide specific kwargs for the desired pymoo algorithm to use</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Build the pymoo optimizer.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            pbounds (dict[str, tuple[float, float]]): Parameter names as keys and (min, max) bounds as values.</span>
+<span class="sd">            algorithm (str or Algorithm): Alias of an algorithm in ALGORITHM_REGISTRY ('ga', 'de', 'pso', 'brkga', 'cmaes', 'es') or a pymoo Algorithm instance.</span>
+<span class="sd">            parameter_types (dict[str, str], optional): Parameter names as keys and 'discrete' or 'continuous' as values. If None, all parameters are continuous (default: ``None``).</span>
+<span class="sd">            convergence_threshold (float, optional): Relative change threshold (%) defining convergence (default: ``0.1``).</span>
+<span class="sd">            convergence_patience (int, optional): Number of consecutive iterations below the threshold required to converge (default: ``5``).</span>
+<span class="sd">            max_iterations (int, optional): Maximum allowable optimization iterations (default: ``50``).</span>
+<span class="sd">            seed (int, optional): Seed of the pymoo algorithm (default: ``None``).</span>
+<span class="sd">            **algorithm_kwargs: Arguments passed to the pymoo algorithm class, e.g., pop_size.</span>
+<span class="sd">        '''</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">pbounds</span><span class="o">=</span><span class="n">pbounds</span><span class="p">,</span>
+            <span class="n">parameter_types</span><span class="o">=</span><span class="n">parameter_types</span><span class="p">,</span>
+            <span class="n">convergence_threshold</span><span class="o">=</span><span class="n">convergence_threshold</span><span class="p">,</span>
+            <span class="n">convergence_patience</span><span class="o">=</span><span class="n">convergence_patience</span><span class="p">,</span>
+            <span class="n">max_iterations</span><span class="o">=</span><span class="n">max_iterations</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">seed</span>
+
+        <span class="c1"># Automatically inject Repair operator if any integer parameters are present</span>
+        <span class="k">if</span> <span class="s2">"discrete"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameter_types</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="ow">and</span> <span class="s2">"repair"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">algorithm_kwargs</span><span class="p">:</span>
+            <span class="n">algorithm_kwargs</span><span class="p">[</span><span class="s2">"repair"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ParameterTypeRepair</span><span class="p">(</span>
+                <span class="n">parameter_names</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parameter_names</span><span class="p">,</span>
+                <span class="n">parameter_types</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">parameter_types</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="c1"># Dynamically import class from registry if string, otherwise use the provided pymoo class (useful for checkpoint restart)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">alg_key</span> <span class="o">=</span> <span class="n">algorithm</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="n">algorithm_cls</span> <span class="o">=</span> <span class="n">_load_algorithm_class</span><span class="p">(</span><span class="n">alg_key</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">algorithm_cls</span><span class="p">(</span><span class="o">**</span><span class="n">algorithm_kwargs</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">algorithm</span>
+
+        <span class="c1"># Configure pymoo problem</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">problem</span> <span class="o">=</span> <span class="n">Problem</span><span class="p">(</span>
+            <span class="n">n_var</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">n_parameters</span><span class="p">,</span>
+            <span class="n">n_obj</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+            <span class="n">n_constr</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="n">xl</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">pbounds</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameter_names</span><span class="p">]),</span>
+            <span class="n">xu</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">pbounds</span><span class="p">[</span><span class="n">n</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parameter_names</span><span class="p">]),</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Current population pymoo object</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="o">=</span> <span class="kc">None</span>
+
+        <span class="c1"># Setup algorithm only if it has not been initialized yet (fresh init).</span>
+        <span class="c1"># pymoo uses `is_initialized` to track if setup() has been executed.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="s2">"is_initialized"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">setup</span><span class="p">(</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">problem</span><span class="p">,</span>
+                <span class="n">termination</span><span class="o">=</span><span class="n">NoTermination</span><span class="p">(),</span>
+                <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">,</span>
+                <span class="n">verbose</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="p">)</span></div>
+
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fit_model</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Pymoo manages its own search state; no surrogate is fitted.</span>
+<span class="sd">        '''</span>
+        <span class="k">pass</span>
+
+
+<div class="viewcode-block" id="PymooOptimizer.suggest">
+<a class="viewcode-back" href="../../../api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer.suggest">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">suggest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Request the next population of candidates from pymoo.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            n_samples (int, optional): Expected number of candidates. pymoo decides the population size, so it is only used to warn when they differ (default: ``None``).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            np.ndarray: Candidates with shape (pop_size, n_parameters).</span>
+<span class="sd">        '''</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Pending candidates must be evaluated with update() first."</span><span class="p">)</span>
+
+        <span class="n">population</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">ask</span><span class="p">()</span>
+
+        <span class="k">if</span> <span class="n">population</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="n">population</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Pymoo returned no candidates."</span><span class="p">)</span>
+
+        <span class="n">X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">population</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"X"</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">n_samples</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n_samples</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+                <span class="s2">"Pymoo returned </span><span class="si">%d</span><span class="s2"> candidates instead of the requested </span><span class="si">%d</span><span class="s2">. "</span>
+                <span class="s2">"Check if this is the intended behavior."</span><span class="p">,</span>
+                <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">),</span>
+                <span class="n">n_samples</span><span class="p">,</span>
+            <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="o">=</span> <span class="n">population</span>
+        <span class="k">return</span> <span class="n">X</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span></div>
+
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_on_initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Ingest a custom initial population (warm-start data) into pymoo.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            X (np.ndarray): Initial parameter values with shape (n_samples, n_parameters).</span>
+<span class="sd">            y (np.ndarray): Initial objective values with shape (n_samples,).</span>
+<span class="sd">        '''</span>
+
+        <span class="n">pop</span> <span class="o">=</span> <span class="n">Population</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="s2">"X"</span><span class="p">,</span> <span class="n">X</span><span class="p">)</span>
+        <span class="n">static_problem</span> <span class="o">=</span> <span class="n">StaticProblem</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">problem</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">Evaluator</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">static_problem</span><span class="p">,</span> <span class="n">pop</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">tell</span><span class="p">(</span><span class="n">infills</span><span class="o">=</span><span class="n">pop</span><span class="p">)</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_on_update</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Ingest the newly evaluated candidates into pymoo and advance its state.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            X (np.ndarray): Candidates returned by the latest suggest() with shape (n_samples, n_parameters).</span>
+<span class="sd">            y (np.ndarray): Objective values of the candidates with shape (n_samples,).</span>
+<span class="sd">        '''</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Call suggest() before update()."</span><span class="p">)</span>
+
+        <span class="n">expected_X</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"X"</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">expected_X</span><span class="o">.</span><span class="n">shape</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">allclose</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">expected_X</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"X must contain the candidates returned by the latest suggest()."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">expected_X</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">expected_X</span><span class="p">)</span><span class="si">}</span><span class="s2"> evaluations, received </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span><span class="si">}</span><span class="s2">."</span><span class="p">)</span>
+
+        <span class="c1"># Pymoo minimizes, so negate the objective</span>
+        <span class="n">static_problem</span> <span class="o">=</span> <span class="n">StaticProblem</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">problem</span><span class="p">,</span> <span class="n">F</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="n">y</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+        <span class="n">Evaluator</span><span class="p">()</span><span class="o">.</span><span class="n">eval</span><span class="p">(</span><span class="n">static_problem</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">tell</span><span class="p">(</span><span class="n">infills</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_get_extra_state</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Return the properties specific to this optimizer</span>
+<span class="sd">        so that save_checkpoint() stores them.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            dict: Algorithm, seed and pending population.</span>
+<span class="sd">        '''</span>
+        
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"algorithm"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="s2">"seed"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="s2">"_current_pop"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span><span class="p">}</span>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_set_extra_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">state</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Assign the properties specific to this optimizer</span>
+<span class="sd">        so that load_checkpoint() restores them.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            state (dict): State returned by _get_extra_state().</span>
+<span class="sd">        '''</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">algorithm</span> <span class="o">=</span> <span class="n">state</span><span class="p">[</span><span class="s2">"algorithm"</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">seed</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_current_pop</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_current_pop"</span><span class="p">)</span>
+
+
+    <span class="nd">@classmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_build_from_checkpoint</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">checkpoint</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"PymooOptimizer"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Provide the specific class constructor for this optimizer so that</span>
+<span class="sd">        the class can be properly restored by load_checkpoint().</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            checkpoint (dict): Checkpoint data as written by save_checkpoint().</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            PymooOptimizer: New optimizer instance.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">extra</span> <span class="o">=</span> <span class="n">checkpoint</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"extra_state"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">optimizer</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span>
+            <span class="n">pbounds</span><span class="o">=</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"pbounds"</span><span class="p">],</span>
+            <span class="n">algorithm</span><span class="o">=</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"algorithm"</span><span class="p">),</span>  <span class="c1"># Preserves fully restored algorithm object</span>
+            <span class="n">parameter_types</span><span class="o">=</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"parameter_types"</span><span class="p">],</span>
+            <span class="n">convergence_threshold</span><span class="o">=</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"convergence_threshold"</span><span class="p">],</span>
+            <span class="n">convergence_patience</span><span class="o">=</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"convergence_patience"</span><span class="p">],</span>
+            <span class="n">max_iterations</span><span class="o">=</span><span class="n">checkpoint</span><span class="p">[</span><span class="s2">"max_iterations"</span><span class="p">],</span>
+            <span class="n">seed</span><span class="o">=</span><span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"seed"</span><span class="p">),</span>
+        <span class="p">)</span>
+
+        <span class="c1"># Restore pending candidate state (otherwise, it would be None with base initialization)</span>
+        <span class="n">optimizer</span><span class="o">.</span><span class="n">_current_pop</span> <span class="o">=</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"_current_pop"</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">optimizer</span></div>
+
+</pre></div>
+
+                </article>
+              
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../../_static/scripts/bootstrap.js?digest=8878045cc6db502f8baf"></script>
+<script defer src="../../../_static/scripts/pydata-sphinx-theme.js?digest=8878045cc6db502f8baf"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.4.7.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.16.1.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
