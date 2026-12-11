@@ -1,5 +1,7 @@
 # pedri/__init__.py
 
+__version__ = '0.2.0'
+
 from .base_experiment import Experiment
 from .optimizer import BaseOptimizer, BayesianOptimizer
 from .solver import BaseSolver
