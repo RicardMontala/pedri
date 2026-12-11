@@ -47,6 +47,10 @@ def naca4_surface(x_coord:np.ndarray, m: int, p: int, t: int):
     if not 0.0 <= pp < 1.0:
         raise ValueError("p must lie within [0, 1).")
 
+    # The camber line of a cambered airfoil divides by p and (1 - p), so p cannot be 0
+    if mm > 0.0 and pp == 0.0:
+        raise ValueError("p must be positive for a cambered airfoil (m > 0).")
+
     if mm < 0.0 or tt <= 0.0:
         raise ValueError("m must be non-negative and t must be positive.")
 

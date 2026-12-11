@@ -41,7 +41,7 @@ class NeuralFoilSolver(BaseSolver):
         '''
 
         super().__init__(objective_fn=objective_fn)
-        self.geom_patrametrization = geom_parametrization
+        self.geom_parametrization = geom_parametrization
         self.reynolds = reynolds
         self.aoa = aoa
         self.model_size = model_size
@@ -65,7 +65,7 @@ class NeuralFoilSolver(BaseSolver):
         cm = np.zeros(n_samples)
 
         for i in range(n_samples):
-            coords = self.geom_patrametrization.generate_perturbed_geometry(X[i])
+            coords = self.geom_parametrization.generate_perturbed_geometry(X[i])
 
             aero = nf.get_aero_from_coordinates(
                 coordinates=coords,

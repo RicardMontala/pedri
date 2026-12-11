@@ -47,7 +47,7 @@ def plot_parameter_slice(optimizer, X,
     
             # Plot GP
             plt.plot(test_param, test_mean, label="GP mean")
-            plt.fill_between(test_param, test_mean - confidence*test_std, test_mean + confidence*test_std, alpha=0.2, label=f"{confidence:.2f}% confidence interval")
+            plt.fill_between(test_param, test_mean - confidence*test_std, test_mean + confidence*test_std, alpha=0.2, label=f"GP mean $\\pm$ {confidence:.2f} std")
     
             # Plot the actual CFD points
             plt.scatter(optimizer.training_X[:, i], optimizer.training_y, color="black", label="CFD data")

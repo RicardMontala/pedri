@@ -98,7 +98,7 @@ dependencies = [
   "scipy",
   "multipledispatch",
   "matplotlib",
-  "botorch",
+  "botorch>=0.15",
   "pymoo",
   "dill",
 ]

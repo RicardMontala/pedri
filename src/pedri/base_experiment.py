@@ -64,8 +64,8 @@ class Experiment:
     def generate_initial_samples(self, n_samples: int) -> np.ndarray:
         '''
         Generate parameter candidates across the bounds using Latin Hypercube Sampling (LHS),
-        which gives a good coverage of the parameter space. The randomness is controlled by
-        the experiment seed.
+        which gives a good coverage of the parameter space. Discrete parameters are rounded
+        to integers. The randomness is controlled by the experiment seed.
 
         Args:
             n_samples (int): Number of initial candidates to generate.
@@ -79,10 +79,19 @@ class Experiment:
         sampler = qmc.LatinHypercube(d=len(pbounds), seed=self.seed)
         samples = sampler.random(n=n_samples)
 
-        bounds_min = np.array([b[0] for b in pbounds.values()])
-        bounds_max = np.array([b[1] for b in pbounds.values()])
+        bounds_min = np.array([b[0] for b in pbounds.values()], dtype=np.float64)
+        bounds_max = np.array([b[1] for b in pbounds.values()], dtype=np.float64)
 
-        return qmc.scale(samples, bounds_min, bounds_max)
+        # Discrete parameters are sampled in [min - 0.5, max + 0.5] and rounded,
+        # so that every integer between the bounds has the same probability
+        discrete = np.array([self.optimizer.parameter_types[name] == "discrete" for name in pbounds])
+        lower = np.where(discrete, bounds_min - 0.5, bounds_min)
+        upper = np.where(discrete, bounds_max + 0.5, bounds_max)
+
+        candidates = qmc.scale(samples, lower, upper)
+        candidates[:, discrete] = np.clip(np.round(candidates[:, discrete]), bounds_min[discrete], bounds_max[discrete])
+
+        return candidates
 
 
     def initialize(self, X_init: np.ndarray | None = None, n_initial_samples: int | None = None) -> None:
@@ -122,9 +131,9 @@ class Experiment:
         1. Suggest the next candidates.
         2. Evaluate the candidates with the solver.
         3. Update the optimizer state.
-        4. Save a checkpoint (according to the checkpoint frequency).
-        5. Call the user callback, if defined.
-        6. Check convergence.
+        4. Call the user callback, if defined.
+        5. Check convergence.
+        6. Save a checkpoint (according to the checkpoint frequency, and always at the last iteration).
 
         Returns:
             bool: True if the optimization has converged or reached the maximum number of iterations.
@@ -145,16 +154,18 @@ class Experiment:
         self.optimizer.update(new_X, new_y)
         self.history_metrics.append(metrics)
 
-        # 4. Save checkpoint according to frequency
-        if iteration % self.save_checkpoint_step == 0:
-            self.optimizer.save_checkpoint(path=self.checkpoint_dir, dump2csv=True)
-
-        # 5. Trigger user callback if defined (e.g. for custom plotting)
+        # 4. Trigger user callback if defined (e.g. for custom plotting)
         if self.on_iteration_end is not None:
             self.on_iteration_end(self)
 
-        # 6. Return convergence status
-        return self.optimizer.check_convergence()
+        # 5. Check convergence (updates the convergence counter stored in the checkpoint)
+        converged = self.optimizer.check_convergence()
+
+        # 6. Save checkpoint according to frequency, and always at the last iteration
+        if iteration % self.save_checkpoint_step == 0 or converged:
+            self.optimizer.save_checkpoint(path=self.checkpoint_dir, dump2csv=True)
+
+        return converged
 
 
     def run(self, n_initial_samples: int | None = None) -> tuple[np.ndarray, float]:

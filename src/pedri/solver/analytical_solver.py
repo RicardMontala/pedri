@@ -93,6 +93,12 @@ class AnalyticalSolver(BaseSolver):
 
         # Case 1: When the output of 'eval_fn' is already a dictionary.
         # It uses the keys of that dictionary.
+
+        # Vectorized 'eval_fn': a single dictionary of arrays, e.g. {'y1': [...], 'y2': [...]}
+        if isinstance(raw_out, dict):
+            return {k: np.asarray(v, dtype=np.float64) for k, v in raw_out.items()}
+
+        # Row-by-row 'eval_fn': a list with one dictionary per sample
         if len(raw_out) > 0 and isinstance(raw_out[0], dict):
             keys = raw_out[0].keys()
             return {
@@ -103,6 +109,11 @@ class AnalyticalSolver(BaseSolver):
 
         # Case 2: When 'eval_fn' returns directly an array of valuees per sample, or
         # multiple arrays of values per sample, without defining a dictionary.
+
+        # Row-by-row 'eval_fn' with several outputs per sample: regroup the list of tuples
+        # into one tuple of arrays, as returned by a vectorized 'eval_fn'
+        if not self.vectorized and len(raw_out) > 0 and isinstance(raw_out[0], tuple):
+            raw_out = tuple(zip(*raw_out))
 
         # if raw_out contains more than one ouput, it assigns "y1", "y2",... to each array of values.
         if isinstance(raw_out, tuple):
