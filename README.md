@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25090714.svg)](https://doi.org/10.5281/zenodo.25090714)
+[![DOI](https://zenodo.org/badge/github/1382972948.svg)](https://doi.org/10.5281/zenodo.25090713)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/RicardMontala/pedri)](https://github.com/RicardMontala/pedri/releases)
 [![License](https://img.shields.io/github/license/RicardMontala/pedri)](https://github.com/RicardMontala/pedri/blob/main/LICENSE)
 [![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FRicardMontala%2Fpedri%2Fmain%2Fpyproject.toml&logo=python&logoColor=white)](https://www.python.org/)
