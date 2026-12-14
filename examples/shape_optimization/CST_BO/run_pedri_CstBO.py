@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 from pedri.optimizer import BayesianOptimizer
 from pedri.solver import NeuralFoilSolver
 from pedri.parametrization import CSTParametrization
-from pedri.parametrization.utils.generic_utils import order_airfoil
 from pedri import Experiment
 from pedri.utils.plotting import plot_convergence
 
@@ -22,15 +21,14 @@ plt.rcParams.update({'font.size': 18}) # Matplotlib font size
 
 # Parameters
 filename = 'naca0012.dat' # Initial geometry (only plotted: the design space does not depend on it)
-n_coeffs = 8              # Number of CST coefficients per surface (2*n_coeffs parameters to optimize)
+n_coeffs = 4              # Number of CST coefficients per surface (2*n_coeffs parameters to optimize)
 
 Nini_samples = 100  # Number of samples of the initial dataset to start iterating
 N_batch = 10        # Number of new samples in each BO iteration
 
 
 # 1. Parametrize the original geometry
-# The .dat file starts at the LE, so it is ordered TE -> upper -> LE -> lower -> TE before the fit
-xy_airfoil = order_airfoil(np.loadtxt(filename))
+xy_airfoil = np.loadtxt(filename)
 
 airfoil = CSTParametrization(n_coeffs=n_coeffs)
 params_ref = airfoil.get_initial_parameters(xy_airfoil)

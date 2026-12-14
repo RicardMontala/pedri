@@ -11,7 +11,11 @@ from math import comb
 import numpy as np
 
 from pedri.parametrization.base import BaseParametrization
-from pedri.parametrization.utils.generic_utils import bounds_from_naca4
+from pedri.parametrization.utils.generic_utils import (
+    bounds_from_naca4,
+    construct_spline,
+    order_airfoil,
+)
 
 
 class CSTParametrization(BaseParametrization):
@@ -27,7 +31,7 @@ class CSTParametrization(BaseParametrization):
     '''
 
     def __init__(self,
-        n_coeffs:int=8,
+        n_coeffs:int=4,
         N1:float=0.5,
         N2:float=1.,
         n_points:int=100,
@@ -37,7 +41,7 @@ class CSTParametrization(BaseParametrization):
         NACA 4-digit airfoils (see bounds_from_naca4()).
 
         Args:
-            n_coeffs (int, optional): Number of Bernstein coefficients per surface (default: ``8``).
+            n_coeffs (int, optional): Number of Bernstein coefficients per surface (default: ``4``).
             N1 (float, optional): Exponent of the class function at the LE; 0.5 gives a round LE (default: ``0.5``).
             N2 (float, optional): Exponent of the class function at the TE; 1 gives a sharp TE (default: ``1.``).
             n_points (int, optional): Number of points along the chord, with a cosine distribution (default: ``100``).
@@ -79,17 +83,26 @@ class CSTParametrization(BaseParametrization):
         return np.concatenate([a_upper, a_lower])
 
 
-    def get_initial_parameters(self, target_airfoil:np.ndarray) -> np.ndarray:
+    def get_initial_parameters(self,
+        target_airfoil:np.ndarray,
+        split_points:np.ndarray|None=np.array([[0.2,1.0],[1.0,0.0],[0.2,-1.0]])) -> np.ndarray:
         '''
-        Fit the target airfoil (see fit()) and store the result as the reference parameters and geometry.
+        From a list of xy points defining the airfoil geometry, fit the parametrization (see fit()).
+        As in BezierParametrization, the points are first rebuilt with cubic splines (see construct_spline())
+        and ordered TE -> upper -> LE -> lower -> TE (see order_airfoil()), so they may start anywhere
+        along the contour. It also stores the reference parameters and geometry.
 
         Args:
-            target_airfoil (np.ndarray): Airfoil coordinates with shape (N, 2), ordered TE -> upper -> LE -> lower -> TE (Selig format, e.g., a .dat file from airfoiltools.com), with the LE at (0, 0) and the TE at (1, 0).
+            target_airfoil (np.ndarray): (x,y) points of the airfoil with shape (N, 2), ordered along the contour, usually the .dat file from airfoiltools.com, with the LE at (0, 0) and the TE at (1, 0).
+            split_points (np.ndarray, optional): Coordinates of the n_split points, with shape (n_split, 2), at which the spline is split into separate segments. If None, a single spline is constructed using all the input points. The default points split the geometry into the upper surface, the leading-edge region and the lower surface (default: ``[[0.2,1.0],[1.0,0.0],[0.2,-1.0]]``).
 
         Returns:
             np.ndarray: Reference CST coefficients with shape (n_parameters,).
         '''
-        self.reference_parameters = self.fit(target_airfoil)
+        xy = construct_spline(target_airfoil, n_points=self.n_points, split_points=split_points)
+        xy = order_airfoil(xy)
+
+        self.reference_parameters = self.fit(xy)
         self.reference_geometry   = self.generate_geometry(self.reference_parameters)
 
         return self.reference_parameters.copy()

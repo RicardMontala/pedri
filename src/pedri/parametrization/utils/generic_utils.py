@@ -19,7 +19,7 @@ NACA4_SWEEP_P      = (2., 7.)
 NACA4_SWEEP_T      = (8., 18.)
 NACA4_SWEEP_N      = 4
 NACA4_SWEEP_POINTS = 81   # chordwise points (cosine distribution) of each swept airfoil
-NACA4_SWEEP_MARGIN = 0.2  # widening of the swept range of each parameter, on each side, as a fraction of the range
+NACA4_SWEEP_MARGIN = 0.   # widening of the swept range of each parameter, on each side, as a fraction of the range (a wider box adds mostly wavy airfoils)
 
 
 def construct_spline(xy, n_points=100, split_points=None):

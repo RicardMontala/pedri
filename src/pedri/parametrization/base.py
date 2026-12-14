@@ -16,6 +16,21 @@ import numpy as np
 THICKNESS_X_MIN = 1e-3
 THICKNESS_X_MAX = 0.99
 
+# Chordwise range of the curvature check. The nose is excluded because its curvature is
+# large by construction (about 63 for a NACA 0012), and so is the TE end.
+CURVATURE_X_MIN = 0.05
+CURVATURE_X_MAX = 0.99
+# Maximum curvature allowed in that range. NACA4 airfoils of the bounds sweep reach about 4.1 and
+# those of the NACA_BO example (t up to 50 %) about 8.5; the wavy optima found reached 11 to 13
+CURVATURE_LIMIT = 8.
+# Curvature below which a surface is taken as flat, so that the sign changes of its numerical
+# noise are not counted as inflection points
+CURVATURE_FLAT = 0.5
+# Maximum number of inflection points on each surface. A NACA4 airfoil has none on the upper
+# surface and at most 2 on the lower one; wavy airfoils have several
+MAX_INFLECTIONS_UPPER = 0
+MAX_INFLECTIONS_LOWER = 2
+
 
 class BaseParametrization(ABC):
     r'''
@@ -94,19 +109,21 @@ class BaseParametrization(ABC):
 
     def is_valid(self, params:np.ndarray) -> bool:
         '''
-        Check that the airfoil generated from the candidate parameters physically exists:
-        the upper surface is above the lower surface everywhere (see check_thickness()).
-        It only looks at the coordinates, so it works for any parametrization, and it is
-        meant to be called before asking the solver for Cl and Cd.
+        Check that the airfoil generated from the candidate parameters is acceptable: it physically
+        exists, i.e., the upper surface is above the lower surface everywhere (see check_thickness()),
+        and it is not wavy (see check_curvature()). It only looks at the coordinates, so it works for
+        any parametrization, and it is meant to be called before asking the solver for Cl and Cd.
 
         Args:
             params (np.ndarray): Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().
 
         Returns:
-            bool: True if the airfoil has positive thickness, False otherwise.
+            bool: True if the airfoil has positive thickness and is not wavy, False otherwise.
         '''
 
-        return self.check_thickness(self.generate_perturbed_geometry(params))
+        xy = self.generate_perturbed_geometry(params)
+
+        return self.check_thickness(xy) and self.check_curvature(xy)
 
 
     @staticmethod
@@ -164,3 +181,66 @@ class BaseParametrization(ABC):
         y_lower = np.interp(x_check, lower[:, 0], lower[:, 1])
 
         return bool(np.all(y_upper - y_lower > 0.))
+
+
+    @staticmethod
+    def surface_curvature(surface:np.ndarray, x_min:float=CURVATURE_X_MIN, x_max:float=CURVATURE_X_MAX) -> tuple[np.ndarray, np.ndarray]:
+        '''
+        Signed curvature of a surface y(x), y'' / (1 + y'^2)^(3/2), between x_min and x_max.
+        Positive curvature bends upwards (e.g., the lower surface near the LE).
+
+        Args:
+            surface (np.ndarray): Surface coordinates with shape (N, 2), from LE to TE (see split_surfaces()).
+            x_min (float, optional): Smallest x used (default: ``CURVATURE_X_MIN``).
+            x_max (float, optional): Largest x used (default: ``CURVATURE_X_MAX``).
+
+        Returns:
+            tuple[np.ndarray, np.ndarray]: x and signed curvature at the points of the surface between x_min and x_max.
+        '''
+
+        surface = surface[np.argsort(surface[:, 0])]
+        inside  = (surface[:, 0] > x_min) & (surface[:, 0] < x_max)
+        x, y    = surface[inside, 0], surface[inside, 1]
+
+        dydx   = np.gradient(y, x)
+        d2ydx2 = np.gradient(dydx, x)
+
+        return x, d2ydx2 / (1. + dydx**2)**1.5
+
+
+    @staticmethod
+    def check_curvature(xy:np.ndarray,
+        curvature_limit:float=CURVATURE_LIMIT,
+        max_inflections_upper:int=MAX_INFLECTIONS_UPPER,
+        max_inflections_lower:int=MAX_INFLECTIONS_LOWER) -> bool:
+        '''
+        Check that the airfoil is not wavy: away from the nose (see CURVATURE_X_MIN and CURVATURE_X_MAX)
+        the curvature of both surfaces is at most curvature_limit, and each surface has at most the
+        given number of inflection points. Only the sign changes between points whose curvature is
+        above CURVATURE_FLAT count as inflection points.
+
+        Args:
+            xy (np.ndarray): Airfoil coordinates with shape (N, 2), ordered TE -> upper -> LE -> lower -> TE, with the LE at (0, 0).
+            curvature_limit (float, optional): Maximum curvature allowed (default: ``CURVATURE_LIMIT``).
+            max_inflections_upper (int, optional): Maximum number of inflection points on the upper surface (default: ``MAX_INFLECTIONS_UPPER``).
+            max_inflections_lower (int, optional): Maximum number of inflection points on the lower surface (default: ``MAX_INFLECTIONS_LOWER``).
+
+        Returns:
+            bool: True if the airfoil is not wavy, False otherwise.
+        '''
+
+        upper, lower = BaseParametrization.split_surfaces(xy)
+
+        for surface, max_inflections in ((upper, max_inflections_upper), (lower, max_inflections_lower)):
+            _, curvature = BaseParametrization.surface_curvature(surface)
+
+            # Too large a curvature: sharp bumps
+            if np.max(np.abs(curvature)) > curvature_limit:
+                return False
+
+            # Too many inflection points: waves
+            signs = np.sign(curvature[np.abs(curvature) > CURVATURE_FLAT])
+            if np.count_nonzero(np.diff(signs)) > max_inflections:
+                return False
+
+        return True
