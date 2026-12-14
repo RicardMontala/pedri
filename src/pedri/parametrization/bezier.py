@@ -4,7 +4,7 @@
 #
 # Airfoil parametrization using piecewise quadratic Bezier curves.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import logging
 
@@ -20,6 +20,7 @@ from pedri.parametrization.utils.generic_utils import (
     order_airfoil,
     distribute_points,
 )
+from pedri.utils.geom_check import is_valid_airfoil
 
 logger = logging.getLogger(__name__)
 
@@ -199,6 +200,30 @@ class BezierParametrization(BaseParametrization):
         control_points = self.transform_ctlpts(params)
 
         return self.bezier_airfoil(x_coords, control_points)
+
+
+    def is_valid(self, params):
+        '''
+        Check that the airfoil generated from the candidate parameters is acceptable: the generic
+        checks of every parametrization (positive thickness and no waves, see BaseParametrization.is_valid())
+        and the Bezier ones (finite coordinates, x range, x ordering of the control points, curvature
+        and LE radius, see is_valid_airfoil()).
+
+        Args:
+            params (np.ndarray): Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().
+
+        Returns:
+            bool: True if the airfoil passes all the checks, False otherwise.
+        '''
+        xy = self.generate_perturbed_geometry(params)
+
+        # The control points are built from the absolute parameters
+        if self.relative_mode:
+            params = self.reference_parameters + params
+        control_points = self.transform_ctlpts(params)
+
+        return (is_valid_airfoil(xy, control_points, self.n_ctlPts_upper, self.n_ctlPts_lower)
+                and self.check_thickness(xy) and self.check_curvature(xy))
 
 
     def _create_initial_distribution_ctlPts(self, xy, distribution):
