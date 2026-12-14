@@ -95,7 +95,7 @@ dependencies = [
   "linear_operator>=0.6",
   "pyro-ppl>=1.8.4",
   "numpy",
-  "scipy",
+  "scipy>=1.8",
   "multipledispatch",
   "matplotlib",
   "botorch>=0.15",

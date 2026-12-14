@@ -4,7 +4,7 @@
 #
 # Ties an optimizer and a solver together in an iterative optimization loop.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import os
 import logging
@@ -94,6 +94,41 @@ class Experiment:
         return candidates
 
 
+    def replace_invalid(self, y: np.ndarray) -> np.ndarray:
+        '''
+        Give the samples without a finite objective (e.g., invalid airfoils skipped by the solver,
+        or failed simulations) the worst objective seen so far, in this batch and in the optimizer
+        history. The optimizers maximize and cannot handle NaN, and the worst value keeps these
+        samples unattractive without distorting the surrogate model as a large penalty would.
+
+        Args:
+            y (np.ndarray): Objective values of the batch with shape (n_samples,).
+
+        Returns:
+            np.ndarray: Objective values with the non-finite ones replaced, with shape (n_samples,).
+        '''
+
+        y       = np.asarray(y, dtype=np.float64).copy()
+        invalid = ~np.isfinite(y)
+
+        # All samples are valid: nothing to replace
+        if not np.any(invalid):
+            return y
+
+        seen = y[~invalid]
+        if self.optimizer.training_y is not None:
+            seen = np.concatenate([seen, self.optimizer.training_y.reshape(-1)])
+
+        # The worst value needs at least one valid sample (e.g., the first batch must not be all invalid)
+        if seen.size == 0:
+            raise RuntimeError("No sample with a finite objective yet: the worst objective cannot be assigned to the invalid ones.")
+
+        y[invalid] = seen.min()
+        logger.info(f"{int(invalid.sum())} samples without a finite objective get the worst objective seen ({seen.min():.6e}).")
+
+        return y
+
+
     def initialize(self, X_init: np.ndarray | None = None, n_initial_samples: int | None = None) -> None:
         '''
         Initialize the experiment dataset. Runs the solver on the initial parameter set
@@ -116,6 +151,7 @@ class Experiment:
 
         logger.info(f"Evaluating {len(X_init)} initial samples with solver...")
         y_init, metrics = self.solver.evaluate(X_init)
+        y_init = self.replace_invalid(y_init)
 
         self.optimizer.initialize(X_init, y_init)
         self.history_metrics.append(metrics)
@@ -129,7 +165,7 @@ class Experiment:
         Run a single optimization iteration:
 
         1. Suggest the next candidates.
-        2. Evaluate the candidates with the solver.
+        2. Evaluate the candidates with the solver (samples without a finite objective get the worst one seen, see replace_invalid()).
         3. Update the optimizer state.
         4. Call the user callback, if defined.
         5. Check convergence.
@@ -148,6 +184,7 @@ class Experiment:
 
         # 2. Evaluate with solver
         new_y, metrics = self.solver.evaluate(new_X)
+        new_y = self.replace_invalid(new_y)
         logger.info("Solver evaluation completed.")
 
         # 3. Update optimizer
