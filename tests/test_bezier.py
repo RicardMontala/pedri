@@ -43,3 +43,11 @@ def test_sharp_leading_edge(bezier):
     perturbation[bezier.n_ctlPts_upper, 0]     = 0.1
 
     assert not bezier.is_valid(perturbation.ravel())
+
+
+def test_design_bounds_le(bezier):
+    # The two control points closest to the LE only move downstream, up to bound_x_le
+    bounds = bezier.get_design_bounds()
+
+    assert bounds[f"Ax_{bezier.n_ctlPts_upper - 1}"] == (0., bezier.bound_x_le)
+    assert bounds[f"Ax_{bezier.n_ctlPts_upper}"] == (0., bezier.bound_x_le)

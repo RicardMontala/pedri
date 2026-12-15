@@ -43,6 +43,7 @@ class BezierParametrization(BaseParametrization):
         relative_mode=True,
         bound_x=0.1,
         bound_y=0.025,
+        bound_x_le=0.02,
     ):
         '''
         Build the Bezier parametrization.
@@ -54,6 +55,7 @@ class BezierParametrization(BaseParametrization):
             relative_mode (bool, optional): If True, the optimizer parameters are perturbations of the reference control points (default: ``True``).
             bound_x (float, optional): Maximum x perturbation of each control point, used by get_design_bounds() (default: ``0.1``).
             bound_y (float, optional): Maximum y perturbation of each control point, used by get_design_bounds() (default: ``0.025``).
+            bound_x_le (float, optional): Maximum x perturbation (downstream only) of the two control points closest to the LE, used by get_design_bounds(). Larger values give sharp noses that is_valid() rejects (default: ``0.02``).
         '''
         super().__init__(n_points=n_points, relative_mode=relative_mode)
 
@@ -66,8 +68,9 @@ class BezierParametrization(BaseParametrization):
         self.n_ctlPts_lower = n_ctlPts_lower
         self.n_parameters = 2 * (n_ctlPts_upper + n_ctlPts_lower)
 
-        self.bound_x = bound_x
-        self.bound_y = bound_y
+        self.bound_x    = bound_x
+        self.bound_y    = bound_y
+        self.bound_x_le = bound_x_le
 
         self.reference_parameters = None
         self.reference_geometry = None
@@ -151,7 +154,8 @@ class BezierParametrization(BaseParametrization):
     def get_design_bounds(self):
         '''
         Return the bounds on the control-point perturbations. The x perturbations of the two
-        control points closest to the leading edge are restricted to be non-negative.
+        control points closest to the leading edge are restricted to [0, bound_x_le]: they cannot
+        move upstream of the LE, and moving them far downstream makes the nose sharp.
 
         Returns:
             dict[str, tuple[float, float]]: Bounds named Ax_<i> and Ay_<i>, ready to use as the optimizer pbounds.
@@ -162,10 +166,9 @@ class BezierParametrization(BaseParametrization):
             bounds[f"Ax_{i}"] = (-self.bound_x, self.bound_x)
             bounds[f"Ay_{i}"] = (-self.bound_y, self.bound_y)
 
-        # Restrict the x-displacement of the two control points
-        # closest to the leading edge, following the original workflow.
-        bounds[f"Ax_{self.n_ctlPts_upper - 1}"] = (0.0, self.bound_x)
-        bounds[f"Ax_{self.n_ctlPts_upper}"] = (0.0, self.bound_x)
+        # Restrict the x-displacement of the two control points closest to the leading edge
+        bounds[f"Ax_{self.n_ctlPts_upper - 1}"] = (0.0, self.bound_x_le)
+        bounds[f"Ax_{self.n_ctlPts_upper}"]     = (0.0, self.bound_x_le)
 
         return bounds
 

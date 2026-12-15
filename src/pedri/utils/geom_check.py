@@ -8,8 +8,6 @@
 
 import numpy as np
 
-from pedri.parametrization.base import BaseParametrization
-
 import logging
 logger = logging.getLogger(__name__)
 
@@ -46,21 +44,6 @@ def _ctePts_check_xordering(ctePts, NctePts_upper, NctePts_lower):
         return False
 
     return True
-
-
-def _check_thickness(xy):
-    '''
-    Check that the airfoil has positive thickness between x = 0.01 and x = 0.99
-    (see BaseParametrization.check_thickness()).
-
-    Args:
-        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention.
-
-    Returns:
-        bool: True if the airfoil has positive thickness everywhere, False otherwise.
-    '''
-
-    return BaseParametrization.check_thickness(xy, x_min=0.01, x_max=0.99)
 
 
 def _curvature(xy):
@@ -100,8 +83,9 @@ def _curvature(xy):
 def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=200, R_min=0.005):
     '''
     Check a list of requirements to decide whether the geometry is valid or not:
-    finite coordinates, x within [0, 1], x ordering of the control points, positive thickness,
-    curvature below the limit and leading-edge radius above the minimum.
+    finite coordinates, x within [0, 1], x ordering of the control points, curvature below the
+    limit and leading-edge radius above the minimum. The thickness is checked by
+    BaseParametrization.check_thickness() (see BezierParametrization.is_valid()).
 
     Args:
         xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention, built from ctlPts.
@@ -128,11 +112,6 @@ def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=2
     # Check for x-ordering preservation of the control points
     if not _ctePts_check_xordering(ctlPts, NctePts_upper, NctePts_lower):
         logger.info(f"Geometry not valid: ctePts intersecting in the x direction.")
-        return False
-
-    # Check thickness
-    if not _check_thickness(xy):
-        logger.info(f"Geometry not valid: Negative thickness generated.")
         return False
 
     # Chech curvature
