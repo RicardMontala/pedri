@@ -4,7 +4,7 @@
 #
 # Airfoil parametrization using the NACA 4-digit series.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import logging
 
@@ -114,5 +114,28 @@ class NACA4Parametrization(BaseParametrization):
             x_coords = self.reference_x
 
         return naca4_surface(x_coords, params[0], params[1], params[2])
+
+
+    def is_valid(self, params):
+        '''
+        Check that the candidate parameters define a NACA 4-digit airfoil and that the airfoil is
+        acceptable (positive thickness and no waves, see BaseParametrization.is_valid()). Parameters
+        outside the NACA definition make the sample invalid instead of stopping the run.
+
+        Args:
+            params (np.ndarray): Candidate parameters [m, p, t] (or their perturbations in relative mode), as for generate_perturbed_geometry().
+
+        Returns:
+            bool: True if the parameters define an acceptable NACA 4-digit airfoil, False otherwise.
+        '''
+        m, p, t = self.reference_parameters + params if self.relative_mode else params
+
+        # The NACA definition needs non-negative camber (m >= 0), a camber position inside the
+        # chord (0 <= p < 10, in tenths), a positive camber position for a cambered airfoil
+        # (the camber line divides by p) and a positive thickness (see naca4_surface())
+        if m < 0. or not 0. <= p < 10. or (m > 0. and p == 0.) or t <= 0.:
+            return False
+
+        return super().is_valid(params)
          
         

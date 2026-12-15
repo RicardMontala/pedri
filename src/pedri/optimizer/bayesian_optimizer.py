@@ -4,7 +4,7 @@
 #
 # Bayesian optimization with a BoTorch Gaussian process and the qLogExpectedImprovement acquisition.
 #
-# Last rev: 11/12/2026
+# Last rev: 15/12/2026
 
 import os
 import logging
@@ -19,6 +19,7 @@ from botorch.fit import fit_gpytorch_mll
 from botorch.acquisition import qLogExpectedImprovement
 from botorch.optim import (optimize_acqf,
                            optimize_acqf_mixed_alternating,)
+from botorch.utils.sampling import manual_seed
 from gpytorch.mlls import ExactMarginalLogLikelihood
 
 from pedri.optimizer.base_optimizer import BaseOptimizer
@@ -41,6 +42,7 @@ class BayesianOptimizer(BaseOptimizer):
         max_iterations: int = 50,
         dtype: torch.dtype = torch.double,
         device: str | torch.device = "cpu",
+        seed: int | None = None,
     ):
         '''
         Build the Bayesian optimizer.
@@ -53,6 +55,7 @@ class BayesianOptimizer(BaseOptimizer):
             max_iterations (int, optional): Maximum allowable optimization iterations (default: ``50``).
             dtype (torch.dtype, optional): Data type of the torch tensors (default: ``torch.double``).
             device (str or torch.device, optional): Device where the Gaussian process is fitted (default: ``"cpu"``).
+            seed (int, optional): Seed of the random steps of BoTorch (Monte Carlo sampler of the acquisition, random restarts of its optimization and of the GP fit), to reproduce runs. If None, every run differs (default: ``None``).
         '''
         super().__init__(
             pbounds=pbounds,
@@ -64,6 +67,7 @@ class BayesianOptimizer(BaseOptimizer):
 
         self.dtype = dtype
         self.device = torch.device(device)
+        self.seed = seed
 
         # PyTorch Tensor Bounds: shape (2, n_parameters)
         # [[lower_1, lower_2, ...],
@@ -115,7 +119,8 @@ class BayesianOptimizer(BaseOptimizer):
         )
 
         mll = ExactMarginalLogLikelihood(self.model.likelihood, self.model)
-        fit_gpytorch_mll(mll)
+        with manual_seed(self._step_seed()):
+            fit_gpytorch_mll(mll)
 
 
     def suggest(self, n_samples: int) -> np.ndarray:
@@ -134,33 +139,53 @@ class BayesianOptimizer(BaseOptimizer):
 
         train_y_t = torch.tensor(self.training_y, dtype=self.dtype, device=self.device)
 
-        acquisition = qLogExpectedImprovement(
-            model=self.model,
-            best_f=train_y_t.max(),
-        )
-
-        if len(self.discrete_dims) == 0:
-            # All parameters are continuous
-            candidates, acquisition_value = optimize_acqf(
-                acq_function=acquisition,
-                bounds=self.bounds,
-                q=n_samples,
-                num_restarts=10,
-                raw_samples=512,
+        # BoTorch draws its random numbers from the global torch generator: they are seeded
+        # inside this block only, and the generator state is restored afterwards
+        with manual_seed(self._step_seed()):
+            acquisition = qLogExpectedImprovement(
+                model=self.model,
+                best_f=train_y_t.max(),
             )
 
-        else:
-            # Mixed discrete/continuous parameters
-            candidates, acquisition_value = optimize_acqf_mixed_alternating(
-                acq_function=acquisition,
-                bounds=self.bounds,
-                discrete_dims=self.discrete_dims,
-                q=n_samples,
-                num_restarts=10,
-                raw_samples=512,
-            )
+            if len(self.discrete_dims) == 0:
+                # All parameters are continuous
+                candidates, acquisition_value = optimize_acqf(
+                    acq_function=acquisition,
+                    bounds=self.bounds,
+                    q=n_samples,
+                    num_restarts=10,
+                    raw_samples=512,
+                )
+
+            else:
+                # Mixed discrete/continuous parameters
+                candidates, acquisition_value = optimize_acqf_mixed_alternating(
+                    acq_function=acquisition,
+                    bounds=self.bounds,
+                    discrete_dims=self.discrete_dims,
+                    q=n_samples,
+                    num_restarts=10,
+                    raw_samples=512,
+                )
 
         return candidates.detach().cpu().numpy()
+
+
+    def _step_seed(self) -> int | None:
+        '''
+        Seed of the current step: the optimizer seed plus the number of training samples, so that
+        each iteration draws different random numbers and a run restarted from a checkpoint draws
+        the same ones as the original run.
+
+        Returns:
+            int or None: Seed of the step, or None if the optimizer has no seed.
+        '''
+
+        # No seed: BoTorch draws fresh random numbers
+        if self.seed is None:
+            return None
+
+        return self.seed + self.training_X.shape[0]
 
 
     def predict(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -196,10 +221,10 @@ class BayesianOptimizer(BaseOptimizer):
         so that save_checkpoint() stores them.
 
         Returns:
-            dict: Data type and device.
+            dict: Data type, device and seed.
         '''
         
-        return {"dtype": self.dtype,"device": str(self.device)}
+        return {"dtype": self.dtype, "device": str(self.device), "seed": self.seed}
 
 
     @classmethod
@@ -224,4 +249,5 @@ class BayesianOptimizer(BaseOptimizer):
             max_iterations=checkpoint["max_iterations"],
             dtype=extra.get("dtype", torch.double),
             device=extra.get("device", "cpu"),
+            seed=extra.get("seed"),
         )

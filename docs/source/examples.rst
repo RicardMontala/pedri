@@ -114,6 +114,41 @@ Uses the ``NACA4Parametrization`` and the ``PymooOptimizer``.
       :language: python
 
 
+CST parametrization with Bayesian optimization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Uses the ``CSTParametrization`` and the ``BayesianOptimizer``. The design space is the box that contains the NACA 4-digit family (see ``get_design_bounds()``), and the invalid or wavy airfoils are skipped by the solver.
+
+.. image:: ../../examples/shape_optimization/CST_BO/Initial_geometry.png
+   :width: 30%
+.. image:: ../../examples/shape_optimization/CST_BO/Final_geometry.png
+   :width: 30%
+.. image:: ../../examples/shape_optimization/CST_BO/convergence.png
+   :width: 30%
+
+.. dropdown:: Script
+
+   .. literalinclude:: ../../examples/shape_optimization/CST_BO/run_pedri_CstBO.py
+      :language: python
+
+B-spline parametrization with Bayesian optimization
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Uses the ``BSplineParametrization`` and the ``BayesianOptimizer``. The design space is the box that contains the NACA 4-digit family (see ``get_design_bounds()``), and the invalid or wavy airfoils are skipped by the solver.
+
+.. image:: ../../examples/shape_optimization/BSpline_BO/Initial_geometry.png
+   :width: 30%
+.. image:: ../../examples/shape_optimization/BSpline_BO/Final_geometry.png
+   :width: 30%
+.. image:: ../../examples/shape_optimization/BSpline_BO/convergence.png
+   :width: 30%
+
+.. dropdown:: Script
+
+   .. literalinclude:: ../../examples/shape_optimization/BSpline_BO/run_pedri_BSplineBO.py
+      :language: python
+
+
 Active flow control
 -------------------
 

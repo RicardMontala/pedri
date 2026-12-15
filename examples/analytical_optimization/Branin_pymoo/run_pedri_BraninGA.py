@@ -87,6 +87,7 @@ exp = Experiment(
     experiment_name="branin_test",
     checkpoint_dir="./",
     on_iteration_end=lambda e: plot_convergence(e.optimizer),
+    seed=10,
 )
 
 best_X, best_y = exp.run(n_initial_samples=n_batch)

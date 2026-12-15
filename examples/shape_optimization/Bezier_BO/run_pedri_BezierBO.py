@@ -82,20 +82,22 @@ else:
     # Control points are ordered as follows: TE -> upper surf -> LE -> lower surf -> TE
     bound_x = 0.1
     bound_y = 0.025
+    bound_x_le = 0.02 # The LE control points only move downstream, and not far, to avoid sharp noses
 
     keys = [f'A{axis}_{k}' for k in range(N) for axis in ('x', 'y')]
     values = [(-bound_x, bound_x), (-bound_y, bound_y)] * N
 
     bounds = {key:value for key, value in zip(keys, values)}
 
-    bounds[f'Ax_{Ncte_upper-1}'] = [0, bound_x] # Prevent the LE upper control point from moving upstream of the LE
-    bounds[f'Ax_{Ncte_upper}']   = [0, bound_x] # Prevent the LE lower control point from moving upstream of the LE
+    bounds[f'Ax_{Ncte_upper-1}'] = [0, bound_x_le] # Prevent the LE upper control point from moving upstream of the LE
+    bounds[f'Ax_{Ncte_upper}']   = [0, bound_x_le] # Prevent the LE lower control point from moving upstream of the LE
 
     logger.info("\nImposed bounds: %s\n", bounds)
 
     optimizer = BayesianOptimizer(
         pbounds=bounds,
-        max_iterations=20
+        max_iterations=20,
+        seed=42,
     )
    
 

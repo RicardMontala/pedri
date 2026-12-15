@@ -4,12 +4,22 @@
 #
 # Generic utilities for the geometric parametrization of airfoils.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import numpy as np
 
-from scipy.optimize import minimize
 from scipy.interpolate import make_interp_spline
+
+from pedri.parametrization.utils.naca4_utils import naca4_surface
+
+# NACA 4-digit family used by bounds_from_naca4(): N_SWEEP values of each parameter
+# between these limits (m and t in % of the chord, p in tenths of the chord)
+NACA4_SWEEP_M      = (0., 6.)
+NACA4_SWEEP_P      = (2., 7.)
+NACA4_SWEEP_T      = (8., 18.)
+NACA4_SWEEP_N      = 4
+NACA4_SWEEP_POINTS = 81   # chordwise points (cosine distribution) of each swept airfoil
+NACA4_SWEEP_MARGIN = 0.   # widening of the swept range of each parameter, on each side, as a fraction of the range (a wider box adds mostly wavy airfoils)
 
 
 def construct_spline(xy, n_points=100, split_points=None):
@@ -36,7 +46,6 @@ def construct_spline(xy, n_points=100, split_points=None):
         ids = [0]
     else:
         ids = []
-        spline_segments = np.zeros((len(split_points), 2), dtype=int)
         for sp_point in split_points:
             dist = np.sqrt(np.power(xy[:,0] - sp_point[0], 2) + np.power(xy[:,1] - sp_point[1], 2))
             ids.append(np.argmin(dist))
@@ -170,3 +179,31 @@ def distribute_points(xy, Npoints, distribution):
     ids = np.array([np.argmin(np.abs(cumulative_dist - d)) for d in target_dist])
 
     return ids
+
+
+def bounds_from_naca4(fit, margin=NACA4_SWEEP_MARGIN):
+    '''
+    Design bounds that contain the NACA 4-digit family. The NACA4_SWEEP_N**3 airfoils of the
+    sweep (see NACA4_SWEEP_*) are fitted, the minimum and maximum of each parameter are taken
+    and the range is widened by margin on each side.
+
+    Args:
+        fit (Callable): Function that maps airfoil coordinates (N, 2), ordered TE -> upper -> LE -> lower -> TE, to the parameters of the parametrization.
+        margin (float, optional): Widening of the range on each side, as a fraction of the range (default: ``NACA4_SWEEP_MARGIN``).
+
+    Returns:
+        tuple[np.ndarray, np.ndarray]: Lower and upper bounds, each with shape (n_parameters,).
+    '''
+
+    x_coords = 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, NACA4_SWEEP_POINTS)))  # cosine distribution
+
+    params = np.array([fit(naca4_surface(x_coords, m, p, t))
+                       for m in np.linspace(*NACA4_SWEEP_M, NACA4_SWEEP_N)
+                       for p in np.linspace(*NACA4_SWEEP_P, NACA4_SWEEP_N)
+                       for t in np.linspace(*NACA4_SWEEP_T, NACA4_SWEEP_N)])
+
+    lower = params.min(axis=0)
+    upper = params.max(axis=0)
+    width = upper - lower
+
+    return lower - margin * width, upper + margin * width

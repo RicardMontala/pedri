@@ -4,7 +4,7 @@
 #
 # Airfoil parametrization using piecewise quadratic Bezier curves.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import logging
 
@@ -20,6 +20,7 @@ from pedri.parametrization.utils.generic_utils import (
     order_airfoil,
     distribute_points,
 )
+from pedri.utils.geom_check import is_valid_airfoil
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,7 @@ class BezierParametrization(BaseParametrization):
         relative_mode=True,
         bound_x=0.1,
         bound_y=0.025,
+        bound_x_le=0.02,
     ):
         '''
         Build the Bezier parametrization.
@@ -53,6 +55,7 @@ class BezierParametrization(BaseParametrization):
             relative_mode (bool, optional): If True, the optimizer parameters are perturbations of the reference control points (default: ``True``).
             bound_x (float, optional): Maximum x perturbation of each control point, used by get_design_bounds() (default: ``0.1``).
             bound_y (float, optional): Maximum y perturbation of each control point, used by get_design_bounds() (default: ``0.025``).
+            bound_x_le (float, optional): Maximum x perturbation (downstream only) of the two control points closest to the LE, used by get_design_bounds(). Larger values give sharp noses that is_valid() rejects (default: ``0.02``).
         '''
         super().__init__(n_points=n_points, relative_mode=relative_mode)
 
@@ -65,8 +68,9 @@ class BezierParametrization(BaseParametrization):
         self.n_ctlPts_lower = n_ctlPts_lower
         self.n_parameters = 2 * (n_ctlPts_upper + n_ctlPts_lower)
 
-        self.bound_x = bound_x
-        self.bound_y = bound_y
+        self.bound_x    = bound_x
+        self.bound_y    = bound_y
+        self.bound_x_le = bound_x_le
 
         self.reference_parameters = None
         self.reference_geometry = None
@@ -150,7 +154,8 @@ class BezierParametrization(BaseParametrization):
     def get_design_bounds(self):
         '''
         Return the bounds on the control-point perturbations. The x perturbations of the two
-        control points closest to the leading edge are restricted to be non-negative.
+        control points closest to the leading edge are restricted to [0, bound_x_le]: they cannot
+        move upstream of the LE, and moving them far downstream makes the nose sharp.
 
         Returns:
             dict[str, tuple[float, float]]: Bounds named Ax_<i> and Ay_<i>, ready to use as the optimizer pbounds.
@@ -161,10 +166,9 @@ class BezierParametrization(BaseParametrization):
             bounds[f"Ax_{i}"] = (-self.bound_x, self.bound_x)
             bounds[f"Ay_{i}"] = (-self.bound_y, self.bound_y)
 
-        # Restrict the x-displacement of the two control points
-        # closest to the leading edge, following the original workflow.
-        bounds[f"Ax_{self.n_ctlPts_upper - 1}"] = (0.0, self.bound_x)
-        bounds[f"Ax_{self.n_ctlPts_upper}"] = (0.0, self.bound_x)
+        # Restrict the x-displacement of the two control points closest to the leading edge
+        bounds[f"Ax_{self.n_ctlPts_upper - 1}"] = (0.0, self.bound_x_le)
+        bounds[f"Ax_{self.n_ctlPts_upper}"]     = (0.0, self.bound_x_le)
 
         return bounds
 
@@ -199,6 +203,30 @@ class BezierParametrization(BaseParametrization):
         control_points = self.transform_ctlpts(params)
 
         return self.bezier_airfoil(x_coords, control_points)
+
+
+    def is_valid(self, params):
+        '''
+        Check that the airfoil generated from the candidate parameters is acceptable: the generic
+        checks of every parametrization (positive thickness and no waves, see BaseParametrization.is_valid())
+        and the Bezier ones (finite coordinates, x range, x ordering of the control points, curvature
+        and LE radius, see is_valid_airfoil()).
+
+        Args:
+            params (np.ndarray): Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().
+
+        Returns:
+            bool: True if the airfoil passes all the checks, False otherwise.
+        '''
+        xy = self.generate_perturbed_geometry(params)
+
+        # The control points are built from the absolute parameters
+        if self.relative_mode:
+            params = self.reference_parameters + params
+        control_points = self.transform_ctlpts(params)
+
+        return (is_valid_airfoil(xy, control_points, self.n_ctlPts_upper, self.n_ctlPts_lower)
+                and self.check_thickness(xy) and self.check_curvature(xy))
 
 
     def _create_initial_distribution_ctlPts(self, xy, distribution):

@@ -4,12 +4,16 @@
 #
 # Checks that decide whether an airfoil geometry is valid.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
 import numpy as np
 
 import logging
 logger = logging.getLogger(__name__)
+
+# Most negative x accepted. The upper surface of a cambered NACA 4-digit airfoil moves
+# slightly ahead of the LE (min x is about -0.028 for a NACA 9130, the extreme of the examples)
+X_MIN_TOL = -0.03
 
 
 def _ctePts_check_xordering(ctePts, NctePts_upper, NctePts_lower):
@@ -37,38 +41,6 @@ def _ctePts_check_xordering(ctePts, NctePts_upper, NctePts_lower):
     # Lower surface: x must monotonically increase from LE to TE.
     dx_lower = np.diff(ctePts_lower[:, 0])
     if np.any(dx_lower <= 0):
-        return False
-
-    return True
-
-
-def _check_thickness(xy):
-    '''
-    Check that the airfoil has positive thickness.
-
-    Args:
-        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention.
-
-    Returns:
-        bool: True if the airfoil has positive thickness everywhere, False otherwise.
-    '''
-
-    # Split into upper and lower xy surface (including LE and TE)
-    le_idx = np.argmin(xy[:, 0])
-    xy_upper = xy[:le_idx+1,:]
-    xy_lower = xy[le_idx:,:]
-
-    # Interpolate at common x-locations
-    x_check = np.linspace(0.01, 0.99, 100)
-
-    y_upper = np.interp(x_check, xy_upper[:,0], xy_upper[:,1])
-    y_lower = np.interp(x_check, xy_lower[:,0], xy_lower[:,1])
-
-    # Compute thickness
-    thickness = y_upper - y_lower
-
-    # Require positive thickness everywhere
-    if np.any(thickness <= 0.0):
         return False
 
     return True
@@ -111,8 +83,9 @@ def _curvature(xy):
 def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=200, R_min=0.005):
     '''
     Check a list of requirements to decide whether the geometry is valid or not:
-    finite coordinates, x within [0, 1], x ordering of the control points, positive thickness,
-    curvature below the limit and leading-edge radius above the minimum.
+    finite coordinates, x within [0, 1], x ordering of the control points, curvature below the
+    limit and leading-edge radius above the minimum. The thickness is checked by
+    BaseParametrization.check_thickness() (see BezierParametrization.is_valid()).
 
     Args:
         xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -> upper -> LE -> lower -> TE convention, built from ctlPts.
@@ -131,19 +104,14 @@ def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=2
         logger.info(f"Geometry not valid: NaNs found in the xy coordinates.")
         return False
 
-    # Check x range
-    if np.min(xy[:,0]) < 0.0 or np.max(xy[:,0]) > 1.0:
+    # Check x range (small negative x allowed near the LE of cambered airfoils, see X_MIN_TOL)
+    if np.min(xy[:,0]) < X_MIN_TOL or np.max(xy[:,0]) > 1.0:
         logger.info(f"Geometry not valid: x-values exceeding [0,1] limits.")
         return False
 
     # Check for x-ordering preservation of the control points
     if not _ctePts_check_xordering(ctlPts, NctePts_upper, NctePts_lower):
         logger.info(f"Geometry not valid: ctePts intersecting in the x direction.")
-        return False
-
-    # Check thickness
-    if not _check_thickness(xy):
-        logger.info(f"Geometry not valid: Negative thickness generated.")
         return False
 
     # Chech curvature
@@ -156,8 +124,8 @@ def is_valid_airfoil(xy, ctlPts, NctePts_upper, NctePts_lower, curvature_limit=2
         logger.info("Geometry not valid: Maximum curvature exceeded.")
         return False
     
-    # Check LE rounding
-    le_idx = np.argmin(xy[:,0])
+    # Check LE rounding (the LE is the point closest to the origin, see BaseParametrization.split_surfaces())
+    le_idx = np.argmin(xy[:,0]**2 + xy[:,1]**2)
     radius_LE = 1.0 / (xy_curvature[le_idx])
     if (not np.isfinite(radius_LE)) or (radius_LE < R_min):
         logger.info(f"Geometry not valid: Invalid or below minimum LE radius.")

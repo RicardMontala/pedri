@@ -4,8 +4,9 @@
 #
 # Surrogate solver for airfoil aerodynamic coefficients using NeuralFoil.
 #
-# Last rev: 11/12/2026
+# Last rev: 14/12/2026
 
+import logging
 from typing import Callable
 import numpy as np
 
@@ -14,6 +15,8 @@ import neuralfoil as nf
 
 from pedri.solver.base_solver import BaseSolver
 from pedri.parametrization import BaseParametrization
+
+logger = logging.getLogger(__name__)
 
 
 class NeuralFoilSolver(BaseSolver):
@@ -50,22 +53,31 @@ class NeuralFoilSolver(BaseSolver):
     def run(self, X: np.ndarray) -> dict[str, np.ndarray]:
         '''
         Compute the lift, drag and moment coefficients for the airfoil geometries defined by X.
+        Invalid airfoils (see BaseParametrization.is_valid()) are not evaluated: their coefficients
+        are NaN, so their objective is NaN and the Experiment gives them the worst objective seen.
 
         Args:
             X (np.ndarray): Parameters of the airfoil parametrization with shape (n_samples, n_parameters).
 
         Returns:
-            dict[str, np.ndarray]: Lift (Cl), drag (Cd) and moment (Cm) coefficients, each with shape (n_samples,).
+            dict[str, np.ndarray]: Lift (Cl), drag (Cd) and moment (Cm) coefficients and the validity flag (valid) of each airfoil, each with shape (n_samples,).
         '''
 
         n_samples = X.shape[0]
 
-        cl = np.zeros(n_samples)
-        cd = np.zeros(n_samples)
-        cm = np.zeros(n_samples)
+        cl    = np.full(n_samples, np.nan)
+        cd    = np.full(n_samples, np.nan)
+        cm    = np.full(n_samples, np.nan)
+        valid = np.zeros(n_samples, dtype=bool)
 
         for i in range(n_samples):
-            coords = self.geom_parametrization.generate_perturbed_geometry(X[i])
+            # An airfoil whose surfaces cross does not exist, so NeuralFoil is not asked for it
+            if not self.geom_parametrization.is_valid(X[i]):
+                logger.info("Sample %d skipped: invalid airfoil geometry.", i)
+                continue
+
+            valid[i] = True
+            coords   = self.geom_parametrization.generate_perturbed_geometry(X[i])
 
             aero = nf.get_aero_from_coordinates(
                 coordinates=coords,
@@ -78,4 +90,4 @@ class NeuralFoilSolver(BaseSolver):
             cd[i] = aero["CD"][0]
             cm[i] = aero.get("CM", [0.0])[0]
 
-        return {"Cl": cl, "Cd": cd, "Cm": cm}
+        return {"Cl": cl, "Cd": cd, "Cm": cm, "valid": valid}

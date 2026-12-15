@@ -17,7 +17,7 @@ Welcome to PEDRI's documentation
 `Source Repository <https://github.com/RicardMontala/pedri>`_ |
 `Issue Tracker <https://github.com/RicardMontala/pedri/issues>`_
 
-**PEDRI** (Parameter Exploration through Distributed Runs and Iterative optimization) is a Python tool to optimize the parameters of costly evaluations such as CFD simulations. An experiment ties together an optimizer, which suggests new candidates, and a solver, which evaluates them, and iterates until convergence. PEDRI includes Bayesian optimization with BoTorch, the single-objective algorithms of pymoo (genetic algorithms, differential evolution, particle swarm, CMA-ES, ...), Bezier and NACA 4-digit airfoil parametrizations, and solvers for analytical functions, NeuralFoil and SOD2D simulations run through SmartSim.
+**PEDRI** (Parameter Exploration through Distributed Runs and Iterative optimization) is a Python tool to optimize the parameters of costly evaluations such as CFD simulations. An experiment ties together an optimizer, which suggests new candidates, and a solver, which evaluates them, and iterates until convergence. PEDRI includes Bayesian optimization with BoTorch, the single-objective algorithms of pymoo (genetic algorithms, differential evolution, particle swarm, CMA-ES, ...), Bezier, NACA 4-digit, CST and B-spline airfoil parametrizations, and solvers for analytical functions, NeuralFoil and SOD2D simulations run through SmartSim.
 
 
 .. grid:: 1 1 2 2
