@@ -27,7 +27,8 @@ def afc_objective(Cl, Cd, Cl_std, Cl_base=0.810, Cd_base=0.399, alpha=0.3, beta=
 # 2. Setup modules
 optimizer = BayesianOptimizer(
     pbounds={"A_DC": [-1.0, 1.0], "A": [0, 1.0], "f": [0.4, 0.7]},
-    max_iterations=50
+    max_iterations=50,
+    seed=42,
 )
 
 solver = SOD2DSolver(
@@ -54,6 +55,7 @@ exp = Experiment(
     batch_size=10,
     checkpoint_dir="./",
     on_iteration_end=custom_plots,
+    seed=10,
 )
 
 best_params, best_score = exp.run(n_initial_samples=10)

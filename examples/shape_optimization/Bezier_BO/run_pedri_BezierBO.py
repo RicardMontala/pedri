@@ -96,7 +96,8 @@ else:
 
     optimizer = BayesianOptimizer(
         pbounds=bounds,
-        max_iterations=20
+        max_iterations=20,
+        seed=42,
     )
    
 

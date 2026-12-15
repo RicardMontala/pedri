@@ -4,7 +4,7 @@
 #
 # Ties an optimizer and a solver together in an iterative optimization loop.
 #
-# Last rev: 14/12/2026
+# Last rev: 15/12/2026
 
 import os
 import logging
@@ -46,7 +46,7 @@ class Experiment:
             checkpoint_dir (str, optional): Directory path to store the checkpoint state (default: ``"./checkpoints"``).
             save_checkpoint_step (int, optional): Frequency (in iterations) at which checkpoints are saved (default: ``1``).
             on_iteration_end (Callable, optional): Callback executed at the end of every iteration with the experiment as argument, e.g., for plotting (default: ``None``).
-            seed (int, optional): Seed for the Latin Hypercube Sampling of the initial samples, to reproduce runs (default: ``None``).
+            seed (int, optional): Seed for the Latin Hypercube Sampling of the initial samples, to reproduce runs. The optimizer has its own seed (default: ``None``).
         '''
         self.optimizer = optimizer
         self.solver = solver

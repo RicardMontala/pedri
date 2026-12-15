@@ -59,7 +59,8 @@ logger.info("\nImposed bounds: %s\n", bounds)
 optimizer = BayesianOptimizer(
     pbounds=bounds,
     parameter_types=parameter_types,
-    max_iterations=20
+    max_iterations=20,
+    seed=42,
 )
 
 solver = NeuralFoilSolver(
