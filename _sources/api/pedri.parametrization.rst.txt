@@ -28,6 +28,22 @@ pedri.parametrization.bezier module
    :undoc-members:
    :show-inheritance:
 
+pedri.parametrization.bspline module
+------------------------------------
+
+.. automodule:: pedri.parametrization.bspline
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+pedri.parametrization.cst module
+--------------------------------
+
+.. automodule:: pedri.parametrization.cst
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 pedri.parametrization.naca4 module
 ----------------------------------
 

@@ -439,7 +439,7 @@ are required.</p>
 <dd><p>Build the solver.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>objective_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Function that converts the raw solver metrics into scalar objective values y. It receives the named metric arrays as keyword arguments, e.g., <code class="docutils literal notranslate"><span class="pre">fn(Cl,</span> <span class="pre">Cd,</span> <span class="pre">**kwargs)</span></code> (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
+<dd class="field-odd"><p><strong>objective_fn</strong> (<em>Callable</em><em>, </em><em>optional</em>) – Function that converts the raw solver metrics into scalar objective values y. It receives the named metric arrays as keyword arguments: only the ones it names, e.g., <code class="docutils literal notranslate"><span class="pre">fn(Cl,</span> <span class="pre">Cd)</span></code>, or all of them if it takes <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>, e.g., <code class="docutils literal notranslate"><span class="pre">fn(Cl,</span> <span class="pre">Cd,</span> <span class="pre">**kwargs)</span></code> (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p>
 </dd>
 </dl>
 </dd></dl>
@@ -511,13 +511,15 @@ are required.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pedri.solver.neuralfoil_solver.NeuralFoilSolver.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">X</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/solver/neuralfoil_solver.html#NeuralFoilSolver.run"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.solver.neuralfoil_solver.NeuralFoilSolver.run" title="Link to this definition">#</a></dt>
-<dd><p>Compute the lift, drag and moment coefficients for the airfoil geometries defined by X.</p>
+<dd><p>Compute the lift, drag and moment coefficients for the airfoil geometries defined by X.
+Invalid airfoils (see BaseParametrization.is_valid()) are not evaluated: their coefficients
+are NaN, so their objective is NaN and the Experiment gives them the worst objective seen.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>X</strong> (<em>np.ndarray</em>) – Parameters of the airfoil parametrization with shape (n_samples, n_parameters).</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>Lift (Cl), drag (Cd) and moment (Cm) coefficients, each with shape (n_samples,).</p>
+<dd class="field-even"><p>Lift (Cl), drag (Cd) and moment (Cm) coefficients and the validity flag (valid) of each airfoil, each with shape (n_samples,).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, np.ndarray]</p>

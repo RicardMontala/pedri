@@ -330,6 +330,7 @@
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#I"><strong>I</strong></a>
  | <a href="#L"><strong>L</strong></a>
@@ -362,6 +363,10 @@
 </li>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.__init__">(pedri.parametrization.bezier.BezierParametrization method)</a>
 </li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization.__init__">(pedri.parametrization.bspline.BSplineParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization.__init__">(pedri.parametrization.cst.CSTParametrization method)</a>
+</li>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.__init__">(pedri.parametrization.naca4.NACA4Parametrization method)</a>
 </li>
         <li><a href="api/pedri.solver.html#pedri.solver.analytical_solver.AnalyticalSolver.__init__">(pedri.solver.analytical_solver.AnalyticalSolver method)</a>
@@ -393,13 +398,17 @@
 </li>
       <li><a href="api/pedri.solver.html#pedri.solver.base_solver.BaseSolver">BaseSolver (class in pedri.solver.base_solver)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/pedri.optimizer.html#pedri.optimizer.bayesian_optimizer.BayesianOptimizer">BayesianOptimizer (class in pedri.optimizer.bayesian_optimizer)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.bezier_airfoil">bezier_airfoil() (pedri.parametrization.bezier.BezierParametrization method)</a>
 </li>
       <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization">BezierParametrization (class in pedri.parametrization.bezier)</a>
+</li>
+      <li><a href="api/pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.bounds_from_naca4">bounds_from_naca4() (in module pedri.parametrization.utils.generic_utils)</a>
+</li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization">BSplineParametrization (class in pedri.parametrization.bspline)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -409,9 +418,15 @@
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.check_convergence">check_convergence() (pedri.optimizer.base_optimizer.BaseOptimizer method)</a>
 </li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.check_curvature">check_curvature() (pedri.parametrization.base.BaseParametrization static method)</a>
+</li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.check_thickness">check_thickness() (pedri.parametrization.base.BaseParametrization static method)</a>
+</li>
       <li><a href="api/pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.construct_spline">construct_spline() (in module pedri.parametrization.utils.generic_utils)</a>
+</li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization">CSTParametrization (class in pedri.parametrization.cst)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -438,6 +453,18 @@
   </ul></td>
 </tr></table>
 
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization.fit">fit() (pedri.parametrization.bspline.BSplineParametrization method)</a>
+
+      <ul>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization.fit">(pedri.parametrization.cst.CSTParametrization method)</a>
+</li>
+      </ul></li>
+  </ul></td>
+</tr></table>
+
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
@@ -445,6 +472,10 @@
 
       <ul>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.generate_geometry">(pedri.parametrization.bezier.BezierParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization.generate_geometry">(pedri.parametrization.bspline.BSplineParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization.generate_geometry">(pedri.parametrization.cst.CSTParametrization method)</a>
 </li>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.generate_geometry">(pedri.parametrization.naca4.NACA4Parametrization method)</a>
 </li>
@@ -455,16 +486,26 @@
 </li>
       <li><a href="api/pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.get_best">get_best() (pedri.optimizer.base_optimizer.BaseOptimizer method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.get_dataset">get_dataset() (pedri.optimizer.base_optimizer.BaseOptimizer method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.get_design_bounds">get_design_bounds() (pedri.parametrization.bezier.BezierParametrization method)</a>
+
+      <ul>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization.get_design_bounds">(pedri.parametrization.bspline.BSplineParametrization method)</a>
 </li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization.get_design_bounds">(pedri.parametrization.cst.CSTParametrization method)</a>
+</li>
+      </ul></li>
       <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.get_initial_parameters">get_initial_parameters() (pedri.parametrization.base.BaseParametrization method)</a>
 
       <ul>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.get_initial_parameters">(pedri.parametrization.bezier.BezierParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.bspline.BSplineParametrization.get_initial_parameters">(pedri.parametrization.bspline.BSplineParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.cst.CSTParametrization.get_initial_parameters">(pedri.parametrization.cst.CSTParametrization method)</a>
 </li>
         <li><a href="api/pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.get_initial_parameters">(pedri.parametrization.naca4.NACA4Parametrization method)</a>
 </li>
@@ -483,6 +524,14 @@
 
       <ul>
         <li><a href="api/pedri.optimizer.html#pedri.optimizer.base_optimizer.BaseOptimizer.initialize">(pedri.optimizer.base_optimizer.BaseOptimizer method)</a>
+</li>
+      </ul></li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.is_valid">is_valid() (pedri.parametrization.base.BaseParametrization method)</a>
+
+      <ul>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.bezier.BezierParametrization.is_valid">(pedri.parametrization.bezier.BezierParametrization method)</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.is_valid">(pedri.parametrization.naca4.NACA4Parametrization method)</a>
 </li>
       </ul></li>
   </ul></td>
@@ -524,6 +573,10 @@
         <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.base">pedri.parametrization.base</a>
 </li>
         <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.bezier">pedri.parametrization.bezier</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.bspline">pedri.parametrization.bspline</a>
+</li>
+        <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.cst">pedri.parametrization.cst</a>
 </li>
         <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.naca4">pedri.parametrization.naca4</a>
 </li>
@@ -646,6 +699,20 @@
 </li>
       </ul></li>
       <li>
+    pedri.parametrization.bspline
+
+      <ul>
+        <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.bspline">module</a>
+</li>
+      </ul></li>
+      <li>
+    pedri.parametrization.cst
+
+      <ul>
+        <li><a href="api/pedri.parametrization.html#module-pedri.parametrization.cst">module</a>
+</li>
+      </ul></li>
+      <li>
     pedri.parametrization.naca4
 
       <ul>
@@ -659,6 +726,8 @@
         <li><a href="api/pedri.parametrization.utils.html#module-pedri.parametrization.utils">module</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     pedri.parametrization.utils.bezier_utils
 
@@ -666,8 +735,6 @@
         <li><a href="api/pedri.parametrization.utils.html#module-pedri.parametrization.utils.bezier_utils">module</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li>
     pedri.parametrization.utils.generic_utils
 
@@ -762,6 +829,8 @@
 <h2 id="R">R</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/pedri.html#pedri.base_experiment.Experiment.replace_invalid">replace_invalid() (pedri.base_experiment.Experiment method)</a>
+</li>
       <li><a href="api/pedri.html#pedri.base_experiment.Experiment.run">run() (pedri.base_experiment.Experiment method)</a>
 
       <ul>
@@ -784,6 +853,8 @@
 </li>
       <li><a href="api/pedri.solver.html#pedri.solver.sod2d_solver.SOD2DSolver">SOD2DSolver (class in pedri.solver.sod2d_solver)</a>
 </li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.split_surfaces">split_surfaces() (pedri.parametrization.base.BaseParametrization static method)</a>
+</li>
       <li><a href="api/pedri.html#pedri.base_experiment.Experiment.step">step() (pedri.base_experiment.Experiment method)</a>
 </li>
   </ul></td>
@@ -796,6 +867,8 @@
         <li><a href="api/pedri.optimizer.html#pedri.optimizer.pymoo_optimizer.PymooOptimizer.suggest">(pedri.optimizer.pymoo_optimizer.PymooOptimizer method)</a>
 </li>
       </ul></li>
+      <li><a href="api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.surface_curvature">surface_curvature() (pedri.parametrization.base.BaseParametrization static method)</a>
+</li>
   </ul></td>
 </tr></table>
 

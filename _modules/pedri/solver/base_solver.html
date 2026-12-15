@@ -354,8 +354,9 @@
 <span class="c1">#</span>
 <span class="c1"># Abstract base class that runs the evaluations and maps their outputs to objective values.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 14/12/2026</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
@@ -378,7 +379,7 @@
 <span class="sd">        Build the solver.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            objective_fn (Callable, optional): Function that converts the raw solver metrics into scalar objective values y. It receives the named metric arrays as keyword arguments, e.g., ``fn(Cl, Cd, **kwargs)`` (default: ``None``).</span>
+<span class="sd">            objective_fn (Callable, optional): Function that converts the raw solver metrics into scalar objective values y. It receives the named metric arrays as keyword arguments: only the ones it names, e.g., ``fn(Cl, Cd)``, or all of them if it takes ``**kwargs``, e.g., ``fn(Cl, Cd, **kwargs)`` (default: ``None``).</span>
 <span class="sd">        '''</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">objective_fn</span> <span class="o">=</span> <span class="n">objective_fn</span></div>
 
@@ -423,8 +424,15 @@
         <span class="k">if</span> <span class="n">fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No objective_fn defined. Pass objective_fn to BaseSolver __init__ or to evaluate()."</span><span class="p">)</span>
 
-        <span class="c1"># Unpack raw metrics directly into objective_fn keyword arguments</span>
-        <span class="n">y</span> <span class="o">=</span> <span class="n">fn</span><span class="p">(</span><span class="o">**</span><span class="n">raw_metrics</span><span class="p">)</span>
+        <span class="c1"># Pass only the metrics the objective function names, unless it takes **kwargs, so that</span>
+        <span class="c1"># fn(Cl, Cd) works and keeps working when a solver adds new metrics (e.g., valid)</span>
+        <span class="n">params</span>  <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">fn</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+        <span class="n">metrics</span> <span class="o">=</span> <span class="n">raw_metrics</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">param</span><span class="o">.</span><span class="n">kind</span> <span class="o">==</span> <span class="n">param</span><span class="o">.</span><span class="n">VAR_KEYWORD</span> <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">params</span><span class="p">):</span>
+            <span class="n">names</span>   <span class="o">=</span> <span class="p">{</span><span class="n">param</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">params</span><span class="p">}</span>
+            <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">value</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">raw_metrics</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">}</span>
+
+        <span class="n">y</span> <span class="o">=</span> <span class="n">fn</span><span class="p">(</span><span class="o">**</span><span class="n">metrics</span><span class="p">)</span>
         <span class="n">y_arr</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="n">y_arr</span><span class="p">,</span> <span class="n">raw_metrics</span></div>

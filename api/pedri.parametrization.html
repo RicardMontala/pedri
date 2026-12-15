@@ -394,6 +394,7 @@
 <li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.construct_spline"><code class="docutils literal notranslate"><span class="pre">construct_spline()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.order_airfoil"><code class="docutils literal notranslate"><span class="pre">order_airfoil()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.distribute_points"><code class="docutils literal notranslate"><span class="pre">distribute_points()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.bounds_from_naca4"><code class="docutils literal notranslate"><span class="pre">bounds_from_naca4()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="pedri.parametrization.utils.html#module-pedri.parametrization.utils.naca4_utils">pedri.parametrization.utils.naca4_utils module</a><ul>
@@ -480,6 +481,116 @@
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.base.BaseParametrization.is_valid">
+<span class="sig-name descname"><span class="pre">is_valid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/base.html#BaseParametrization.is_valid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.base.BaseParametrization.is_valid" title="Link to this definition">#</a></dt>
+<dd><p>Check that the airfoil generated from the candidate parameters is acceptable: it physically
+exists, i.e., the upper surface is above the lower surface everywhere (see check_thickness()),
+and it is not wavy (see check_curvature()). It only looks at the coordinates, so it works for
+any parametrization, and it is meant to be called before asking the solver for Cl and Cd.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>np.ndarray</em>) – Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the airfoil has positive thickness and is not wavy, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.base.BaseParametrization.split_surfaces">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">split_surfaces</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/parametrization/base.html#BaseParametrization.split_surfaces"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.base.BaseParametrization.split_surfaces" title="Link to this definition">#</a></dt>
+<dd><p>Split airfoil coordinates into the upper and lower surfaces, both ordered from LE to TE.</p>
+<p>The LE is the point closest to the origin, not the one with minimum x: in a cambered
+airfoil the upper surface moves slightly forward near the nose (x_u = x_c - y_t*sin(theta))
+and some of its points have x &lt; 0, so argmin(x) would fall on the upper surface.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xy</strong> (<em>np.ndarray</em>) – Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Upper and lower surface coordinates, both from LE to TE and both including the LE point.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[np.ndarray, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.base.BaseParametrization.check_thickness">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">check_thickness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">THICKNESS_X_MIN</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">THICKNESS_X_MAX</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/base.html#BaseParametrization.check_thickness"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.base.BaseParametrization.check_thickness" title="Link to this definition">#</a></dt>
+<dd><p>Check that the upper surface is strictly above the lower surface between x_min and x_max.
+A reasonable minimum thickness (e.g., for spars) is a constraint of the objective function,
+not of geometric validity, so only a positive thickness is required here.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xy</strong> (<em>np.ndarray</em>) – Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</p></li>
+<li><p><strong>x_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Smallest x checked (default: <code class="docutils literal notranslate"><span class="pre">THICKNESS_X_MIN</span></code>).</p></li>
+<li><p><strong>x_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Largest x checked (default: <code class="docutils literal notranslate"><span class="pre">THICKNESS_X_MAX</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the thickness is positive at every checked x, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.base.BaseParametrization.surface_curvature">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">surface_curvature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">surface</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CURVATURE_X_MIN</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_max</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CURVATURE_X_MAX</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/parametrization/base.html#BaseParametrization.surface_curvature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.base.BaseParametrization.surface_curvature" title="Link to this definition">#</a></dt>
+<dd><p>Signed curvature of a surface y(x), y’’ / (1 + y’^2)^(3/2), between x_min and x_max.
+Positive curvature bends upwards (e.g., the lower surface near the LE).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>surface</strong> (<em>np.ndarray</em>) – Surface coordinates with shape (N, 2), from LE to TE (see split_surfaces()).</p></li>
+<li><p><strong>x_min</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Smallest x used (default: <code class="docutils literal notranslate"><span class="pre">CURVATURE_X_MIN</span></code>).</p></li>
+<li><p><strong>x_max</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Largest x used (default: <code class="docutils literal notranslate"><span class="pre">CURVATURE_X_MAX</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>x and signed curvature at the points of the surface between x_min and x_max.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[np.ndarray, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.base.BaseParametrization.check_curvature">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">check_curvature</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">curvature_limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">CURVATURE_LIMIT</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_inflections_upper</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MAX_INFLECTIONS_UPPER</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_inflections_lower</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MAX_INFLECTIONS_LOWER</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/base.html#BaseParametrization.check_curvature"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.base.BaseParametrization.check_curvature" title="Link to this definition">#</a></dt>
+<dd><p>Check that the airfoil is not wavy: away from the nose (see CURVATURE_X_MIN and CURVATURE_X_MAX)
+the curvature of both surfaces is at most curvature_limit, and each surface has at most the
+given number of inflection points. Only the sign changes between points whose curvature is
+above CURVATURE_FLAT count as inflection points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xy</strong> (<em>np.ndarray</em>) – Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</p></li>
+<li><p><strong>curvature_limit</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum curvature allowed (default: <code class="docutils literal notranslate"><span class="pre">CURVATURE_LIMIT</span></code>).</p></li>
+<li><p><strong>max_inflections_upper</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Maximum number of inflection points on the upper surface (default: <code class="docutils literal notranslate"><span class="pre">MAX_INFLECTIONS_UPPER</span></code>).</p></li>
+<li><p><strong>max_inflections_lower</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Maximum number of inflection points on the lower surface (default: <code class="docutils literal notranslate"><span class="pre">MAX_INFLECTIONS_LOWER</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the airfoil is not wavy, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -487,7 +598,7 @@
 <span id="pedri-parametrization-bezier-module"></span><h2>pedri.parametrization.bezier module<a class="headerlink" href="#module-pedri.parametrization.bezier" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="pedri.parametrization.bezier.BezierParametrization">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pedri.parametrization.bezier.</span></span><span class="sig-name descname"><span class="pre">BezierParametrization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctlPts_upper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_ctlPts_lower</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.025</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pedri.parametrization.bezier.</span></span><span class="sig-name descname"><span class="pre">BezierParametrization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctlPts_upper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_ctlPts_lower</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.025</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x_le</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#pedri.parametrization.base.BaseParametrization" title="pedri.parametrization.base.BaseParametrization"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseParametrization</span></code></a></p>
 <p>Airfoil parametrization using piecewise quadratic Bezier curves.</p>
 <p>The free parameters are the control-point coordinates, ordered as
@@ -495,7 +606,7 @@
 <p>The leading edge and trailing edge are fixed at (0, 0) and (1, 0).</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pedri.parametrization.bezier.BezierParametrization.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctlPts_upper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_ctlPts_lower</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.025</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization.__init__" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctlPts_upper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_ctlPts_lower</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_y</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.025</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bound_x_le</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.02</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization.__init__" title="Link to this definition">#</a></dt>
 <dd><p>Build the Bezier parametrization.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -506,6 +617,7 @@
 <li><p><strong>relative_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, the optimizer parameters are perturbations of the reference control points (default: <code class="docutils literal notranslate"><span class="pre">True</span></code>).</p></li>
 <li><p><strong>bound_x</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum x perturbation of each control point, used by get_design_bounds() (default: <code class="docutils literal notranslate"><span class="pre">0.1</span></code>).</p></li>
 <li><p><strong>bound_y</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum y perturbation of each control point, used by get_design_bounds() (default: <code class="docutils literal notranslate"><span class="pre">0.025</span></code>).</p></li>
+<li><p><strong>bound_x_le</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Maximum x perturbation (downstream only) of the two control points closest to the LE, used by get_design_bounds(). Larger values give sharp noses that is_valid() rejects (default: <code class="docutils literal notranslate"><span class="pre">0.02</span></code>).</p></li>
 </ul>
 </dd>
 </dl>
@@ -540,7 +652,8 @@ parameters, control points and geometry.</p>
 <dt class="sig sig-object py" id="pedri.parametrization.bezier.BezierParametrization.get_design_bounds">
 <span class="sig-name descname"><span class="pre">get_design_bounds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization.get_design_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization.get_design_bounds" title="Link to this definition">#</a></dt>
 <dd><p>Return the bounds on the control-point perturbations. The x perturbations of the two
-control points closest to the leading edge are restricted to be non-negative.</p>
+control points closest to the leading edge are restricted to [0, bound_x_le]: they cannot
+move upstream of the LE, and moving them far downstream makes the nose sharp.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Bounds named Ax_&lt;i&gt; and Ay_&lt;i&gt;, ready to use as the optimizer pbounds.</p>
@@ -567,6 +680,26 @@ control points closest to the leading edge are restricted to be non-negative.</p
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bezier.BezierParametrization.is_valid">
+<span class="sig-name descname"><span class="pre">is_valid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bezier.html#BezierParametrization.is_valid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bezier.BezierParametrization.is_valid" title="Link to this definition">#</a></dt>
+<dd><p>Check that the airfoil generated from the candidate parameters is acceptable: the generic
+checks of every parametrization (positive thickness and no waves, see BaseParametrization.is_valid())
+and the Bezier ones (finite coordinates, x range, x ordering of the control points, curvature
+and LE radius, see is_valid_airfoil()).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>np.ndarray</em>) – Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the airfoil passes all the checks, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -603,6 +736,227 @@ The midpoints between control points set where one Bezier segment transitions in
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Airfoil xy coordinates with shape (n_points, 2).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-pedri.parametrization.bspline">
+<span id="pedri-parametrization-bspline-module"></span><h2>pedri.parametrization.bspline module<a class="headerlink" href="#module-pedri.parametrization.bspline" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pedri.parametrization.bspline.</span></span><span class="sig-name descname"><span class="pre">BSplineParametrization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctrl</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degree</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pedri.parametrization.base.BaseParametrization" title="pedri.parametrization.base.BaseParametrization"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseParametrization</span></code></a></p>
+<p>Airfoil parametrization using one clamped B-spline curve (x(u), y(u)) per surface,
+with u from 0 (LE) to 1 (TE). The control points of each surface are:</p>
+<ul class="simple">
+<li><p>P_0 = (0, 0): fixed, the curve starts at the LE (clamped knot vector).</p></li>
+<li><p>P_1 = (0, y_1): free, right above or below P_0, so the curve leaves the LE vertically (round nose).</p></li>
+<li><p>P_2, …, P_n: free, with x following a cosine distribution.</p></li>
+<li><p>P_last = (1, 0): fixed, closed TE.</p></li>
+</ul>
+<p>The x of the control points are fixed and equal on both surfaces. The free parameters are
+their y, ordered as [Yupper_0, …, Yupper_&lt;n&gt;, Ylower_0, …, Ylower_&lt;n&gt;].</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_ctrl</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">degree</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization.__init__" title="Link to this definition">#</a></dt>
+<dd><p>Build the B-spline parametrization. The design bounds are computed here from a sweep of
+NACA 4-digit airfoils (see bounds_from_naca4()).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_ctrl</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of free control points per surface (default: <code class="docutils literal notranslate"><span class="pre">4</span></code>).</p></li>
+<li><p><strong>degree</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Degree of the B-spline; 3 gives continuous curvature (default: <code class="docutils literal notranslate"><span class="pre">3</span></code>).</p></li>
+<li><p><strong>n_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of points along the chord, with a cosine distribution (default: <code class="docutils literal notranslate"><span class="pre">100</span></code>).</p></li>
+<li><p><strong>relative_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, the optimizer parameters are perturbations of the reference control points (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization.fit" title="Link to this definition">#</a></dt>
+<dd><p>Find the y of the free control points that best match the given airfoil (least squares on each surface).
+Points with x slightly outside [0, 1] (e.g., the nose of a cambered NACA4) are moved to the ends.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xy</strong> (<em>np.ndarray</em>) – Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0) and the TE at (1, 0).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>y of the free control points with shape (n_parameters,).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization.get_initial_parameters">
+<span class="sig-name descname"><span class="pre">get_initial_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target_airfoil</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">np.array([[0.2,</span> <span class="pre">1.0],</span> <span class="pre">[1.0,</span> <span class="pre">0.0],</span> <span class="pre">[0.2,</span> <span class="pre">-1.0]])</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization.get_initial_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization.get_initial_parameters" title="Link to this definition">#</a></dt>
+<dd><p>From a list of xy points defining the airfoil geometry, fit the parametrization (see fit()).
+As in BezierParametrization, the points are first rebuilt with cubic splines (see construct_spline())
+and ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE (see order_airfoil()), so they may start anywhere
+along the contour. It also stores the reference parameters and geometry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>target_airfoil</strong> (<em>np.ndarray</em>) – (x,y) points of the airfoil with shape (N, 2), ordered along the contour, usually the .dat file from airfoiltools.com, with the LE at (0, 0) and the TE at (1, 0).</p></li>
+<li><p><strong>split_points</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Coordinates of the n_split points, with shape (n_split, 2), at which the spline is split into separate segments. If None, a single spline is constructed using all the input points. The default points split the geometry into the upper surface, the leading-edge region and the lower surface (default: <code class="docutils literal notranslate"><span class="pre">[[0.2,1.0],[1.0,0.0],[0.2,-1.0]]</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reference y of the free control points with shape (n_parameters,).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization.get_design_bounds">
+<span class="sig-name descname"><span class="pre">get_design_bounds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization.get_design_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization.get_design_bounds" title="Link to this definition">#</a></dt>
+<dd><p>Return the design bounds from the NACA4 sweep. In relative mode the same box is shifted
+by the reference parameters, so that it bounds the perturbations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Bounds named as in names, ready to use as the optimizer pbounds.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.bspline.BSplineParametrization.generate_geometry">
+<span class="sig-name descname"><span class="pre">generate_geometry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/bspline.html#BSplineParametrization.generate_geometry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.bspline.BSplineParametrization.generate_geometry" title="Link to this definition">#</a></dt>
+<dd><p>Generate the geometry from the absolute y of the free control points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>params</strong> (<em>np.ndarray</em>) – Absolute y of the free control points with shape (n_parameters,).</p></li>
+<li><p><strong>x_coords</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Chordwise locations in [0, 1], sorted in ascending order, at which to evaluate both surfaces. If None, the cosine distribution of n_points is used (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Airfoil xy coordinates ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with shape (2*len(x_coords) - 1, 2).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-pedri.parametrization.cst">
+<span id="pedri-parametrization-cst-module"></span><h2>pedri.parametrization.cst module<a class="headerlink" href="#module-pedri.parametrization.cst" title="Link to this heading">#</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pedri.parametrization.cst.</span></span><span class="sig-name descname"><span class="pre">CSTParametrization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_coeffs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pedri.parametrization.base.BaseParametrization" title="pedri.parametrization.base.BaseParametrization"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseParametrization</span></code></a></p>
+<p>Airfoil parametrization using the Class-Shape Transformation (CST) of Kulfan.</p>
+<p>Each surface is y(x) = C(x)*S(x), with the class function C(x) = x^N1*(1 - x)^N2 and the
+shape function S(x) = sum_i A_i*K_i*x^i*(1 - x)^(n - i), a Bernstein polynomial of degree
+n = n_coeffs - 1. The TE is closed (y = 0 at x = 1).</p>
+<p>The free parameters are the Bernstein coefficients of both surfaces, ordered as
+[Aupper_0, …, Aupper_&lt;n&gt;, Alower_0, …, Alower_&lt;n&gt;].</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_coeffs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N1</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N2</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">100</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_mode</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization.__init__" title="Link to this definition">#</a></dt>
+<dd><p>Build the CST parametrization. The design bounds are computed here from a sweep of
+NACA 4-digit airfoils (see bounds_from_naca4()).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>n_coeffs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of Bernstein coefficients per surface (default: <code class="docutils literal notranslate"><span class="pre">4</span></code>).</p></li>
+<li><p><strong>N1</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Exponent of the class function at the LE; 0.5 gives a round LE (default: <code class="docutils literal notranslate"><span class="pre">0.5</span></code>).</p></li>
+<li><p><strong>N2</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Exponent of the class function at the TE; 1 gives a sharp TE (default: <code class="docutils literal notranslate"><span class="pre">1.</span></code>).</p></li>
+<li><p><strong>n_points</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>optional</em>) – Number of points along the chord, with a cosine distribution (default: <code class="docutils literal notranslate"><span class="pre">100</span></code>).</p></li>
+<li><p><strong>relative_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – If True, the optimizer parameters are perturbations of the reference coefficients (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization.fit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization.fit" title="Link to this definition">#</a></dt>
+<dd><p>Find the CST coefficients that best match the given airfoil (least squares on each surface).
+Points with x slightly outside [0, 1] (e.g., the nose of a cambered NACA4) are moved to the ends.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xy</strong> (<em>np.ndarray</em>) – Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0) and the TE at (1, 0).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>CST coefficients with shape (n_parameters,).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization.get_initial_parameters">
+<span class="sig-name descname"><span class="pre">get_initial_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target_airfoil</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_points</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">np.array([[0.2,</span> <span class="pre">1.0],</span> <span class="pre">[1.0,</span> <span class="pre">0.0],</span> <span class="pre">[0.2,</span> <span class="pre">-1.0]])</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization.get_initial_parameters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization.get_initial_parameters" title="Link to this definition">#</a></dt>
+<dd><p>From a list of xy points defining the airfoil geometry, fit the parametrization (see fit()).
+As in BezierParametrization, the points are first rebuilt with cubic splines (see construct_spline())
+and ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE (see order_airfoil()), so they may start anywhere
+along the contour. It also stores the reference parameters and geometry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>target_airfoil</strong> (<em>np.ndarray</em>) – (x,y) points of the airfoil with shape (N, 2), ordered along the contour, usually the .dat file from airfoiltools.com, with the LE at (0, 0) and the TE at (1, 0).</p></li>
+<li><p><strong>split_points</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Coordinates of the n_split points, with shape (n_split, 2), at which the spline is split into separate segments. If None, a single spline is constructed using all the input points. The default points split the geometry into the upper surface, the leading-edge region and the lower surface (default: <code class="docutils literal notranslate"><span class="pre">[[0.2,1.0],[1.0,0.0],[0.2,-1.0]]</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Reference CST coefficients with shape (n_parameters,).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization.get_design_bounds">
+<span class="sig-name descname"><span class="pre">get_design_bounds</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization.get_design_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization.get_design_bounds" title="Link to this definition">#</a></dt>
+<dd><p>Return the design bounds from the NACA4 sweep. In relative mode the same box is shifted
+by the reference parameters, so that it bounds the perturbations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Bounds named as in names, ready to use as the optimizer pbounds.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.cst.CSTParametrization.generate_geometry">
+<span class="sig-name descname"><span class="pre">generate_geometry</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_coords</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></span></span><a class="reference internal" href="../_modules/pedri/parametrization/cst.html#CSTParametrization.generate_geometry"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.cst.CSTParametrization.generate_geometry" title="Link to this definition">#</a></dt>
+<dd><p>Generate the geometry from absolute CST coefficients.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>params</strong> (<em>np.ndarray</em>) – Absolute CST coefficients with shape (n_parameters,).</p></li>
+<li><p><strong>x_coords</strong> (<em>np.ndarray</em><em>, </em><em>optional</em>) – Chordwise locations in [0, 1], sorted in ascending order, at which to evaluate both surfaces. If None, the cosine distribution of n_points is used (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Airfoil xy coordinates ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with shape (2*len(x_coords) - 1, 2).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>np.ndarray</p>
@@ -678,6 +1032,25 @@ return the parameters to be optimized. It also stores the reference geometry.</p
 </dl>
 </dd></dl>
 
+<dl class="py method">
+<dt class="sig sig-object py" id="pedri.parametrization.naca4.NACA4Parametrization.is_valid">
+<span class="sig-name descname"><span class="pre">is_valid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/naca4.html#NACA4Parametrization.is_valid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.naca4.NACA4Parametrization.is_valid" title="Link to this definition">#</a></dt>
+<dd><p>Check that the candidate parameters define a NACA 4-digit airfoil and that the airfoil is
+acceptable (positive thickness and no waves, see BaseParametrization.is_valid()). Parameters
+outside the NACA definition make the sample invalid instead of stopping the run.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>params</strong> (<em>np.ndarray</em>) – Candidate parameters [m, p, t] (or their perturbations in relative mode), as for generate_perturbed_geometry().</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if the parameters define an acceptable NACA 4-digit airfoil, False otherwise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -741,6 +1114,11 @@ return the parameters to be optimized. It also stores the reference geometry.</p
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.get_initial_parameters()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.generate_geometry()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.generate_perturbed_geometry"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.generate_perturbed_geometry()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.is_valid"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.is_valid()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.split_surfaces"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.split_surfaces()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.check_thickness"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.check_thickness()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.surface_curvature"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.surface_curvature()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.base.BaseParametrization.check_curvature"><code class="docutils literal notranslate"><span class="pre">BaseParametrization.check_curvature()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -751,8 +1129,31 @@ return the parameters to be optimized. It also stores the reference geometry.</p
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.get_initial_parameters()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.get_design_bounds"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.get_design_bounds()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.generate_geometry()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.is_valid"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.is_valid()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.transform_ctlpts"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.transform_ctlpts()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bezier.BezierParametrization.bezier_airfoil"><code class="docutils literal notranslate"><span class="pre">BezierParametrization.bezier_airfoil()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pedri.parametrization.bspline">pedri.parametrization.bspline module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization.__init__"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization.__init__()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization.fit"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization.fit()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization.get_initial_parameters()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization.get_design_bounds"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization.get_design_bounds()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.bspline.BSplineParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">BSplineParametrization.generate_geometry()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pedri.parametrization.cst">pedri.parametrization.cst module</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization"><code class="docutils literal notranslate"><span class="pre">CSTParametrization</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization.__init__"><code class="docutils literal notranslate"><span class="pre">CSTParametrization.__init__()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization.fit"><code class="docutils literal notranslate"><span class="pre">CSTParametrization.fit()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">CSTParametrization.get_initial_parameters()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization.get_design_bounds"><code class="docutils literal notranslate"><span class="pre">CSTParametrization.get_design_bounds()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.cst.CSTParametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">CSTParametrization.generate_geometry()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -762,6 +1163,7 @@ return the parameters to be optimized. It also stores the reference geometry.</p
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.naca4.NACA4Parametrization.__init__"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.__init__()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.naca4.NACA4Parametrization.get_initial_parameters"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.get_initial_parameters()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.naca4.NACA4Parametrization.generate_geometry"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.generate_geometry()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.naca4.NACA4Parametrization.is_valid"><code class="docutils literal notranslate"><span class="pre">NACA4Parametrization.is_valid()</span></code></a></li>
 </ul>
 </li>
 </ul>

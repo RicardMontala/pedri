@@ -354,12 +354,22 @@
 <span class="c1">#</span>
 <span class="c1"># Generic utilities for the geometric parametrization of airfoils.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 14/12/2026</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.interpolate</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_interp_spline</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.parametrization.utils.naca4_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">naca4_surface</span>
+
+<span class="c1"># NACA 4-digit family used by bounds_from_naca4(): N_SWEEP values of each parameter</span>
+<span class="c1"># between these limits (m and t in % of the chord, p in tenths of the chord)</span>
+<span class="n">NACA4_SWEEP_M</span>      <span class="o">=</span> <span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="mf">6.</span><span class="p">)</span>
+<span class="n">NACA4_SWEEP_P</span>      <span class="o">=</span> <span class="p">(</span><span class="mf">2.</span><span class="p">,</span> <span class="mf">7.</span><span class="p">)</span>
+<span class="n">NACA4_SWEEP_T</span>      <span class="o">=</span> <span class="p">(</span><span class="mf">8.</span><span class="p">,</span> <span class="mf">18.</span><span class="p">)</span>
+<span class="n">NACA4_SWEEP_N</span>      <span class="o">=</span> <span class="mi">4</span>
+<span class="n">NACA4_SWEEP_POINTS</span> <span class="o">=</span> <span class="mi">81</span>   <span class="c1"># chordwise points (cosine distribution) of each swept airfoil</span>
+<span class="n">NACA4_SWEEP_MARGIN</span> <span class="o">=</span> <span class="mf">0.</span>   <span class="c1"># widening of the swept range of each parameter, on each side, as a fraction of the range (a wider box adds mostly wavy airfoils)</span>
 
 
 <div class="viewcode-block" id="construct_spline">
@@ -388,7 +398,6 @@
         <span class="n">ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">ids</span> <span class="o">=</span> <span class="p">[]</span>
-        <span class="n">spline_segments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="nb">len</span><span class="p">(</span><span class="n">split_points</span><span class="p">),</span> <span class="mi">2</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">sp_point</span> <span class="ow">in</span> <span class="n">split_points</span><span class="p">:</span>
             <span class="n">dist</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">sp_point</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">power</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">sp_point</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">2</span><span class="p">))</span>
             <span class="n">ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">dist</span><span class="p">))</span>
@@ -528,6 +537,37 @@
     <span class="n">ids</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">cumulative_dist</span> <span class="o">-</span> <span class="n">d</span><span class="p">))</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">target_dist</span><span class="p">])</span>
 
     <span class="k">return</span> <span class="n">ids</span></div>
+
+
+
+<div class="viewcode-block" id="bounds_from_naca4">
+<a class="viewcode-back" href="../../../../api/pedri.parametrization.utils.html#pedri.parametrization.utils.generic_utils.bounds_from_naca4">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">bounds_from_naca4</span><span class="p">(</span><span class="n">fit</span><span class="p">,</span> <span class="n">margin</span><span class="o">=</span><span class="n">NACA4_SWEEP_MARGIN</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">'''</span>
+<span class="sd">    Design bounds that contain the NACA 4-digit family. The NACA4_SWEEP_N**3 airfoils of the</span>
+<span class="sd">    sweep (see NACA4_SWEEP_*) are fitted, the minimum and maximum of each parameter are taken</span>
+<span class="sd">    and the range is widened by margin on each side.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        fit (Callable): Function that maps airfoil coordinates (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, to the parameters of the parametrization.</span>
+<span class="sd">        margin (float, optional): Widening of the range on each side, as a fraction of the range (default: ``NACA4_SWEEP_MARGIN``).</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        tuple[np.ndarray, np.ndarray]: Lower and upper bounds, each with shape (n_parameters,).</span>
+<span class="sd">    '''</span>
+
+    <span class="n">x_coords</span> <span class="o">=</span> <span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="n">NACA4_SWEEP_POINTS</span><span class="p">)))</span>  <span class="c1"># cosine distribution</span>
+
+    <span class="n">params</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">fit</span><span class="p">(</span><span class="n">naca4_surface</span><span class="p">(</span><span class="n">x_coords</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
+                       <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">NACA4_SWEEP_M</span><span class="p">,</span> <span class="n">NACA4_SWEEP_N</span><span class="p">)</span>
+                       <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">NACA4_SWEEP_P</span><span class="p">,</span> <span class="n">NACA4_SWEEP_N</span><span class="p">)</span>
+                       <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">*</span><span class="n">NACA4_SWEEP_T</span><span class="p">,</span> <span class="n">NACA4_SWEEP_N</span><span class="p">)])</span>
+
+    <span class="n">lower</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">upper</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">upper</span> <span class="o">-</span> <span class="n">lower</span>
+
+    <span class="k">return</span> <span class="n">lower</span> <span class="o">-</span> <span class="n">margin</span> <span class="o">*</span> <span class="n">width</span><span class="p">,</span> <span class="n">upper</span> <span class="o">+</span> <span class="n">margin</span> <span class="o">*</span> <span class="n">width</span></div>
 
 </pre></div>
 

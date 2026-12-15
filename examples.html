@@ -443,6 +443,7 @@
     <span class="n">convergence_threshold</span><span class="o">=</span><span class="n">convergence_threshold</span> <span class="p">,</span>
     <span class="n">convergence_patience</span><span class="o">=</span><span class="n">convergence_patience</span><span class="p">,</span>
     <span class="n">max_iterations</span><span class="o">=</span><span class="n">max_iterations</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">solver</span> <span class="o">=</span> <span class="n">AnalyticalSolver</span><span class="p">(</span>
@@ -460,6 +461,7 @@
     <span class="n">experiment_name</span><span class="o">=</span><span class="s2">"branin_test"</span><span class="p">,</span>
     <span class="n">checkpoint_dir</span><span class="o">=</span><span class="s2">"./"</span><span class="p">,</span>
     <span class="n">on_iteration_end</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">plot_convergence</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">optimizer</span><span class="p">),</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">best_X</span><span class="p">,</span> <span class="n">best_y</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_initial_samples</span><span class="o">=</span><span class="n">n_batch</span><span class="p">)</span>
@@ -592,6 +594,7 @@
     <span class="n">experiment_name</span><span class="o">=</span><span class="s2">"branin_test"</span><span class="p">,</span>
     <span class="n">checkpoint_dir</span><span class="o">=</span><span class="s2">"./"</span><span class="p">,</span>
     <span class="n">on_iteration_end</span><span class="o">=</span><span class="k">lambda</span> <span class="n">e</span><span class="p">:</span> <span class="n">plot_convergence</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">optimizer</span><span class="p">),</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">best_X</span><span class="p">,</span> <span class="n">best_y</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_initial_samples</span><span class="o">=</span><span class="n">n_batch</span><span class="p">)</span>
@@ -725,20 +728,22 @@
     <span class="c1"># Control points are ordered as follows: TE -&gt; upper surf -&gt; LE -&gt; lower surf -&gt; TE</span>
     <span class="n">bound_x</span> <span class="o">=</span> <span class="mf">0.1</span>
     <span class="n">bound_y</span> <span class="o">=</span> <span class="mf">0.025</span>
+    <span class="n">bound_x_le</span> <span class="o">=</span> <span class="mf">0.02</span> <span class="c1"># The LE control points only move downstream, and not far, to avoid sharp noses</span>
 
     <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'A</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s1">_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'x'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">)]</span>
     <span class="n">values</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="n">bound_x</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="n">bound_y</span><span class="p">,</span> <span class="n">bound_y</span><span class="p">)]</span> <span class="o">*</span> <span class="n">N</span>
 
     <span class="n">bounds</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span><span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">values</span><span class="p">)}</span>
 
-    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">]</span> <span class="c1"># Prevent the LE upper control point from moving upstream of the LE</span>
-    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span>   <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">]</span> <span class="c1"># Prevent the LE lower control point from moving upstream of the LE</span>
+    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x_le</span><span class="p">]</span> <span class="c1"># Prevent the LE upper control point from moving upstream of the LE</span>
+    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span>   <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x_le</span><span class="p">]</span> <span class="c1"># Prevent the LE lower control point from moving upstream of the LE</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Imposed bounds: </span><span class="si">%s</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
 
     <span class="n">optimizer</span> <span class="o">=</span> <span class="n">BayesianOptimizer</span><span class="p">(</span>
         <span class="n">pbounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-        <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span>
+        <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+        <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
     <span class="p">)</span>
    
 
@@ -877,14 +882,15 @@
     <span class="c1"># Control points are ordered as follows: TE -&gt; upper surf -&gt; LE -&gt; lower surf -&gt; TE</span>
     <span class="n">bound_x</span> <span class="o">=</span> <span class="mf">0.1</span>
     <span class="n">bound_y</span> <span class="o">=</span> <span class="mf">0.025</span>
+    <span class="n">bound_x_le</span> <span class="o">=</span> <span class="mf">0.02</span> <span class="c1"># The LE control points only move downstream, and not far, to avoid sharp noses</span>
 
     <span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s1">'A</span><span class="si">{</span><span class="n">axis</span><span class="si">}</span><span class="s1">_</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s1">'</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">N</span><span class="p">)</span> <span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'x'</span><span class="p">,</span> <span class="s1">'y'</span><span class="p">)]</span>
     <span class="n">values</span> <span class="o">=</span> <span class="p">[(</span><span class="o">-</span><span class="n">bound_x</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="n">bound_y</span><span class="p">,</span> <span class="n">bound_y</span><span class="p">)]</span> <span class="o">*</span> <span class="n">N</span>
 
     <span class="n">bounds</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span><span class="n">value</span> <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">keys</span><span class="p">,</span> <span class="n">values</span><span class="p">)}</span>
 
-    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">]</span> <span class="c1"># Prevent the LE upper control point from moving upstream of the LE</span>
-    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span>   <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x</span><span class="p">]</span> <span class="c1"># Prevent the LE lower control point from moving upstream of the LE</span>
+    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="o">-</span><span class="mi">1</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x_le</span><span class="p">]</span> <span class="c1"># Prevent the LE upper control point from moving upstream of the LE</span>
+    <span class="n">bounds</span><span class="p">[</span><span class="sa">f</span><span class="s1">'Ax_</span><span class="si">{</span><span class="n">Ncte_upper</span><span class="si">}</span><span class="s1">'</span><span class="p">]</span>   <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="n">bound_x_le</span><span class="p">]</span> <span class="c1"># Prevent the LE lower control point from moving upstream of the LE</span>
 
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Imposed bounds: </span><span class="si">%s</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
 
@@ -1008,7 +1014,8 @@
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">BayesianOptimizer</span><span class="p">(</span>
     <span class="n">pbounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
     <span class="n">parameter_types</span><span class="o">=</span><span class="n">parameter_types</span><span class="p">,</span>
-    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span>
+    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">solver</span> <span class="o">=</span> <span class="n">NeuralFoilSolver</span><span class="p">(</span>
@@ -1188,11 +1195,255 @@
 </div>
 </div>
 </details></section>
+<section id="cst-parametrization-with-bayesian-optimization">
+<h3>CST parametrization with Bayesian optimization<a class="headerlink" href="#cst-parametrization-with-bayesian-optimization" title="Link to this heading">#</a></h3>
+<p>Uses the <code class="docutils literal notranslate"><span class="pre">CSTParametrization</span></code> and the <code class="docutils literal notranslate"><span class="pre">BayesianOptimizer</span></code>. The design space is the box that contains the NACA 4-digit family (see <code class="docutils literal notranslate"><span class="pre">get_design_bounds()</span></code>), and the invalid or wavy airfoils are skipped by the solver.</p>
+<a class="reference internal image-reference" href="_images/Initial_geometry4.png"><img alt="_images/Initial_geometry4.png" src="_images/Initial_geometry4.png" style="width: 30%;" />
+</a>
+<a class="reference internal image-reference" href="_images/Final_geometry4.png"><img alt="_images/Final_geometry4.png" src="_images/Final_geometry4.png" style="width: 30%;" />
+</a>
+<a class="reference internal image-reference" href="_images/convergence6.png"><img alt="_images/convergence6.png" src="_images/convergence6.png" style="width: 30%;" />
+</a>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Script</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">BayesianOptimizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">NeuralFoilSolver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.parametrization</span><span class="w"> </span><span class="kn">import</span> <span class="n">CSTParametrization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri</span><span class="w"> </span><span class="kn">import</span> <span class="n">Experiment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.utils.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_convergence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+    <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>                 <span class="c1"># Set logging verbosity: INFO / DEBUG / WARNING /ERROR</span>
+    <span class="nb">format</span><span class="o">=</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">,</span>
+    <span class="n">stream</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="c1"># stderr by default</span>
+<span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s1">'font.size'</span><span class="p">:</span> <span class="mi">18</span><span class="p">})</span> <span class="c1"># Matplotlib font size</span>
+
+
+<span class="c1"># Parameters</span>
+<span class="n">filename</span> <span class="o">=</span> <span class="s1">'naca0012.dat'</span> <span class="c1"># Initial geometry (only plotted: the design space does not depend on it)</span>
+<span class="n">n_coeffs</span> <span class="o">=</span> <span class="mi">4</span>              <span class="c1"># Number of CST coefficients per surface (2*n_coeffs parameters to optimize)</span>
+
+<span class="n">Nini_samples</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># Number of samples of the initial dataset to start iterating</span>
+<span class="n">N_batch</span> <span class="o">=</span> <span class="mi">10</span>        <span class="c1"># Number of new samples in each BO iteration</span>
+
+
+<span class="c1"># 1. Parametrize the original geometry</span>
+<span class="n">xy_airfoil</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+
+<span class="n">airfoil</span> <span class="o">=</span> <span class="n">CSTParametrization</span><span class="p">(</span><span class="n">n_coeffs</span><span class="o">=</span><span class="n">n_coeffs</span><span class="p">)</span>
+<span class="n">params_ref</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">get_initial_parameters</span><span class="p">(</span><span class="n">xy_airfoil</span><span class="p">)</span>
+
+<span class="n">xy_param</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">generate_geometry</span><span class="p">(</span><span class="n">params_ref</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_airfoil</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_airfoil</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'black'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'original points'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_param</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_param</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'parametrized curve'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'x/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'y/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'Initial_geometry.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<span class="c1"># 2. Define optimization objective</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">shopt_objective</span><span class="p">(</span><span class="n">Cl</span><span class="p">,</span> <span class="n">Cd</span><span class="p">,</span> <span class="n">Cl_base</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">Cd_base</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">Cd_base</span><span class="o">-</span><span class="n">Cd</span><span class="p">)</span> <span class="o">+</span> <span class="n">alpha</span><span class="o">*</span><span class="p">(</span><span class="n">Cl</span><span class="o">-</span><span class="n">Cl_base</span><span class="p">)</span>
+
+<span class="c1"># 3. Setup modules</span>
+<span class="c1"># Parameter bounds (We optimize directly the CST coefficients, within a box that contains the NACA 4-digit family)</span>
+<span class="c1"># Invalid airfoils (crossing surfaces) are not evaluated and get the worst objective seen</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">get_design_bounds</span><span class="p">()</span>
+
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Imposed bounds: </span><span class="si">%s</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
+
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">BayesianOptimizer</span><span class="p">(</span>
+    <span class="n">pbounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">NeuralFoilSolver</span><span class="p">(</span>
+    <span class="n">objective_fn</span><span class="o">=</span><span class="n">shopt_objective</span><span class="p">,</span>
+    <span class="n">reynolds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">aoa</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">geom_parametrization</span><span class="o">=</span><span class="n">airfoil</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="c1"># 5. Custom plotting callback (optional)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">custom_plots</span><span class="p">(</span><span class="n">exp</span><span class="p">:</span> <span class="n">Experiment</span><span class="p">):</span>
+    <span class="n">plot_convergence</span><span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">exp</span><span class="o">.</span><span class="n">checkpoint_dir</span><span class="p">)</span>
+
+
+<span class="c1"># 6. Instantiate &amp; Run</span>
+<span class="n">exp</span> <span class="o">=</span> <span class="n">Experiment</span><span class="p">(</span>
+    <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">,</span>
+    <span class="n">solver</span><span class="o">=</span><span class="n">solver</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="o">=</span><span class="n">N_batch</span><span class="p">,</span>
+    <span class="n">checkpoint_dir</span><span class="o">=</span><span class="s2">"./"</span><span class="p">,</span>
+    <span class="n">on_iteration_end</span><span class="o">=</span><span class="n">custom_plots</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">best_X</span><span class="p">,</span> <span class="n">best_y</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_initial_samples</span><span class="o">=</span><span class="n">Nini_samples</span><span class="p">)</span>
+
+
+<span class="c1"># 7. Plot results</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Best params: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">best_X</span><span class="p">)</span>
+<span class="n">airfoil_opt</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">generate_perturbed_geometry</span><span class="p">(</span><span class="n">best_X</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_param</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_param</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'original airfoil'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">airfoil_opt</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">airfoil_opt</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'blue'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'optimized airfoil'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'x/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'y/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'Final_geometry.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</details></section>
+<section id="b-spline-parametrization-with-bayesian-optimization">
+<h3>B-spline parametrization with Bayesian optimization<a class="headerlink" href="#b-spline-parametrization-with-bayesian-optimization" title="Link to this heading">#</a></h3>
+<p>Uses the <code class="docutils literal notranslate"><span class="pre">BSplineParametrization</span></code> and the <code class="docutils literal notranslate"><span class="pre">BayesianOptimizer</span></code>. The design space is the box that contains the NACA 4-digit family (see <code class="docutils literal notranslate"><span class="pre">get_design_bounds()</span></code>), and the invalid or wavy airfoils are skipped by the solver.</p>
+<a class="reference internal image-reference" href="_images/Initial_geometry5.png"><img alt="_images/Initial_geometry5.png" src="_images/Initial_geometry5.png" style="width: 30%;" />
+</a>
+<a class="reference internal image-reference" href="_images/Final_geometry5.png"><img alt="_images/Final_geometry5.png" src="_images/Final_geometry5.png" style="width: 30%;" />
+</a>
+<a class="reference internal image-reference" href="_images/convergence7.png"><img alt="_images/convergence7.png" src="_images/convergence7.png" style="width: 30%;" />
+</a>
+<details class="sd-sphinx-override sd-dropdown sd-card sd-mb-3">
+<summary class="sd-summary-title sd-card-header">
+<span class="sd-summary-text">Script</span><span class="sd-summary-state-marker sd-summary-chevron-right"><svg version="1.1" width="1.5em" height="1.5em" class="sd-octicon sd-octicon-chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"></path></svg></span></summary><div class="sd-summary-content sd-card-body docutils">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">BayesianOptimizer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.solver</span><span class="w"> </span><span class="kn">import</span> <span class="n">NeuralFoilSolver</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.parametrization</span><span class="w"> </span><span class="kn">import</span> <span class="n">BSplineParametrization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri</span><span class="w"> </span><span class="kn">import</span> <span class="n">Experiment</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pedri.utils.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_convergence</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span>
+    <span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">,</span>                 <span class="c1"># Set logging verbosity: INFO / DEBUG / WARNING /ERROR</span>
+    <span class="nb">format</span><span class="o">=</span><span class="s1">'</span><span class="si">%(levelname)s</span><span class="s1"> - </span><span class="si">%(name)s</span><span class="s1"> - </span><span class="si">%(message)s</span><span class="s1">'</span><span class="p">,</span>
+    <span class="n">stream</span><span class="o">=</span><span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="c1"># stderr by default</span>
+<span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s1">'font.size'</span><span class="p">:</span> <span class="mi">18</span><span class="p">})</span> <span class="c1"># Matplotlib font size</span>
+
+
+<span class="c1"># Parameters</span>
+<span class="n">filename</span> <span class="o">=</span> <span class="s1">'naca0012.dat'</span> <span class="c1"># Initial geometry (only plotted: the design space does not depend on it)</span>
+<span class="n">n_ctrl</span> <span class="o">=</span> <span class="mi">4</span>                <span class="c1"># Number of free control points per surface (2*n_ctrl parameters to optimize)</span>
+
+<span class="n">Nini_samples</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># Number of samples of the initial dataset to start iterating</span>
+<span class="n">N_batch</span> <span class="o">=</span> <span class="mi">10</span>        <span class="c1"># Number of new samples in each BO iteration</span>
+
+
+<span class="c1"># 1. Parametrize the original geometry</span>
+<span class="n">xy_airfoil</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+
+<span class="n">airfoil</span> <span class="o">=</span> <span class="n">BSplineParametrization</span><span class="p">(</span><span class="n">n_ctrl</span><span class="o">=</span><span class="n">n_ctrl</span><span class="p">)</span>
+<span class="n">params_ref</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">get_initial_parameters</span><span class="p">(</span><span class="n">xy_airfoil</span><span class="p">)</span>
+
+<span class="n">xy_param</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">generate_geometry</span><span class="p">(</span><span class="n">params_ref</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_airfoil</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_airfoil</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="s1">'black'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'original points'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_param</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_param</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'parametrized curve'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'x/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'y/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'Initial_geometry.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+
+
+<span class="c1"># 2. Define optimization objective</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">shopt_objective</span><span class="p">(</span><span class="n">Cl</span><span class="p">,</span> <span class="n">Cd</span><span class="p">,</span> <span class="n">Cl_base</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">Cd_base</span><span class="o">=</span><span class="mf">0.12</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">Cd_base</span><span class="o">-</span><span class="n">Cd</span><span class="p">)</span> <span class="o">+</span> <span class="n">alpha</span><span class="o">*</span><span class="p">(</span><span class="n">Cl</span><span class="o">-</span><span class="n">Cl_base</span><span class="p">)</span>
+
+<span class="c1"># 3. Setup modules</span>
+<span class="c1"># Parameter bounds (We optimize directly the y of the B-spline control points, within a box that contains the NACA 4-digit family)</span>
+<span class="c1"># Invalid airfoils (crossing surfaces) are not evaluated and get the worst objective seen</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">get_design_bounds</span><span class="p">()</span>
+
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Imposed bounds: </span><span class="si">%s</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
+
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">BayesianOptimizer</span><span class="p">(</span>
+    <span class="n">pbounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">solver</span> <span class="o">=</span> <span class="n">NeuralFoilSolver</span><span class="p">(</span>
+    <span class="n">objective_fn</span><span class="o">=</span><span class="n">shopt_objective</span><span class="p">,</span>
+    <span class="n">reynolds</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">aoa</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+    <span class="n">geom_parametrization</span><span class="o">=</span><span class="n">airfoil</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="c1"># 5. Custom plotting callback (optional)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">custom_plots</span><span class="p">(</span><span class="n">exp</span><span class="p">:</span> <span class="n">Experiment</span><span class="p">):</span>
+    <span class="n">plot_convergence</span><span class="p">(</span><span class="n">exp</span><span class="o">.</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="n">exp</span><span class="o">.</span><span class="n">checkpoint_dir</span><span class="p">)</span>
+
+
+<span class="c1"># 6. Instantiate &amp; Run</span>
+<span class="n">exp</span> <span class="o">=</span> <span class="n">Experiment</span><span class="p">(</span>
+    <span class="n">optimizer</span><span class="o">=</span><span class="n">optimizer</span><span class="p">,</span>
+    <span class="n">solver</span><span class="o">=</span><span class="n">solver</span><span class="p">,</span>
+    <span class="n">batch_size</span><span class="o">=</span><span class="n">N_batch</span><span class="p">,</span>
+    <span class="n">checkpoint_dir</span><span class="o">=</span><span class="s2">"./"</span><span class="p">,</span>
+    <span class="n">on_iteration_end</span><span class="o">=</span><span class="n">custom_plots</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">best_X</span><span class="p">,</span> <span class="n">best_y</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_initial_samples</span><span class="o">=</span><span class="n">Nini_samples</span><span class="p">)</span>
+
+
+<span class="c1"># 7. Plot results</span>
+<span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Best params: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">best_X</span><span class="p">)</span>
+<span class="n">airfoil_opt</span> <span class="o">=</span> <span class="n">airfoil</span><span class="o">.</span><span class="n">generate_perturbed_geometry</span><span class="p">(</span><span class="n">best_X</span><span class="p">)</span>
+
+<span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span><span class="mi">5</span><span class="p">))</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xy_param</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_param</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'gray'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'original airfoil'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">airfoil_opt</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">airfoil_opt</span><span class="p">[:,</span><span class="mi">1</span><span class="p">],</span> <span class="s1">'--'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'blue'</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">'optimized airfoil'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'x/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'y/c'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s1">'equal'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="s1">'Final_geometry.png'</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">150</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</details></section>
 </section>
 <section id="active-flow-control">
 <h2>Active flow control<a class="headerlink" href="#active-flow-control" title="Link to this heading">#</a></h2>
 <p>Bayesian optimization of the actuation parameters (<code class="docutils literal notranslate"><span class="pre">A_DC</span></code>, <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">f</span></code>) of an active flow control case, with the flow solved by SOD2D through the <code class="docutils literal notranslate"><span class="pre">SOD2DSolver</span></code>. This example needs SOD2D and the <code class="docutils literal notranslate"><span class="pre">smartsim</span></code> optional dependency, and runs 10 simulations at a time on a SLURM cluster. The figures show the convergence and the Gaussian process prediction along each parameter.</p>
-<a class="reference internal image-reference" href="_images/convergence6.png"><img alt="_images/convergence6.png" src="_images/convergence6.png" style="width: 45%;" />
+<a class="reference internal image-reference" href="_images/convergence8.png"><img alt="_images/convergence8.png" src="_images/convergence8.png" style="width: 45%;" />
 </a>
 <a class="reference internal image-reference" href="_images/A_DC_slice.png"><img alt="_images/A_DC_slice.png" src="_images/A_DC_slice.png" style="width: 45%;" />
 </a>
@@ -1232,7 +1483,8 @@
 <span class="c1"># 2. Setup modules</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">BayesianOptimizer</span><span class="p">(</span>
     <span class="n">pbounds</span><span class="o">=</span><span class="p">{</span><span class="s2">"A_DC"</span><span class="p">:</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="s2">"A"</span><span class="p">:</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">],</span> <span class="s2">"f"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.7</span><span class="p">]},</span>
-    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">50</span>
+    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">solver</span> <span class="o">=</span> <span class="n">SOD2DSolver</span><span class="p">(</span>
@@ -1259,6 +1511,7 @@
     <span class="n">batch_size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
     <span class="n">checkpoint_dir</span><span class="o">=</span><span class="s2">"./"</span><span class="p">,</span>
     <span class="n">on_iteration_end</span><span class="o">=</span><span class="n">custom_plots</span><span class="p">,</span>
+    <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
 <span class="p">)</span>
 
 <span class="n">best_params</span><span class="p">,</span> <span class="n">best_score</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">n_initial_samples</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
@@ -1326,6 +1579,8 @@
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#bezier-parametrization-with-a-genetic-algorithm">Bezier parametrization with a genetic algorithm</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#naca-4-digit-parametrization-with-bayesian-optimization">NACA 4-digit parametrization with Bayesian optimization</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#naca-4-digit-parametrization-with-a-genetic-algorithm">NACA 4-digit parametrization with a genetic algorithm</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cst-parametrization-with-bayesian-optimization">CST parametrization with Bayesian optimization</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#b-spline-parametrization-with-bayesian-optimization">B-spline parametrization with Bayesian optimization</a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#active-flow-control">Active flow control</a></li>

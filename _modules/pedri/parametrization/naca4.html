@@ -354,7 +354,7 @@
 <span class="c1">#</span>
 <span class="c1"># Airfoil parametrization using the NACA 4-digit series.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 14/12/2026</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
@@ -474,6 +474,32 @@
             <span class="n">x_coords</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_x</span>
 
         <span class="k">return</span> <span class="n">naca4_surface</span><span class="p">(</span><span class="n">x_coords</span><span class="p">,</span> <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span></div>
+
+
+
+<div class="viewcode-block" id="NACA4Parametrization.is_valid">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.naca4.NACA4Parametrization.is_valid">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Check that the candidate parameters define a NACA 4-digit airfoil and that the airfoil is</span>
+<span class="sd">        acceptable (positive thickness and no waves, see BaseParametrization.is_valid()). Parameters</span>
+<span class="sd">        outside the NACA definition make the sample invalid instead of stopping the run.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            params (np.ndarray): Candidate parameters [m, p, t] (or their perturbations in relative mode), as for generate_perturbed_geometry().</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: True if the parameters define an acceptable NACA 4-digit airfoil, False otherwise.</span>
+<span class="sd">        '''</span>
+        <span class="n">m</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">t</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_parameters</span> <span class="o">+</span> <span class="n">params</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">relative_mode</span> <span class="k">else</span> <span class="n">params</span>
+
+        <span class="c1"># The NACA definition needs non-negative camber (m &gt;= 0), a camber position inside the</span>
+        <span class="c1"># chord (0 &lt;= p &lt; 10, in tenths), a positive camber position for a cambered airfoil</span>
+        <span class="c1"># (the camber line divides by p) and a positive thickness (see naca4_surface())</span>
+        <span class="k">if</span> <span class="n">m</span> <span class="o">&lt;</span> <span class="mf">0.</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mf">0.</span> <span class="o">&lt;=</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="mf">10.</span> <span class="ow">or</span> <span class="p">(</span><span class="n">m</span> <span class="o">&gt;</span> <span class="mf">0.</span> <span class="ow">and</span> <span class="n">p</span> <span class="o">==</span> <span class="mf">0.</span><span class="p">)</span> <span class="ow">or</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="mf">0.</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">is_valid</span><span class="p">(</span><span class="n">params</span><span class="p">)</span></div>
 </div>
 
          

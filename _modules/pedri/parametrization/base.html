@@ -354,11 +354,32 @@
 <span class="c1">#</span>
 <span class="c1"># Abstract base class for the airfoil parametrization methods.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 14/12/2026</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="c1"># Chordwise range of the thickness check. The ends are excluded because there the</span>
+<span class="c1"># thickness tends to 0 by construction (round LE and closed TE), so valid airfoils</span>
+<span class="c1"># such as the NACA 0012 are not rejected.</span>
+<span class="n">THICKNESS_X_MIN</span> <span class="o">=</span> <span class="mf">1e-3</span>
+<span class="n">THICKNESS_X_MAX</span> <span class="o">=</span> <span class="mf">0.99</span>
+
+<span class="c1"># Chordwise range of the curvature check. The nose is excluded because its curvature is</span>
+<span class="c1"># large by construction (about 63 for a NACA 0012), and so is the TE end.</span>
+<span class="n">CURVATURE_X_MIN</span> <span class="o">=</span> <span class="mf">0.05</span>
+<span class="n">CURVATURE_X_MAX</span> <span class="o">=</span> <span class="mf">0.99</span>
+<span class="c1"># Maximum curvature allowed in that range. NACA4 airfoils of the bounds sweep reach about 4.1 and</span>
+<span class="c1"># those of the NACA_BO example (t up to 50 %) about 8.5; the wavy optima found reached 11 to 13</span>
+<span class="n">CURVATURE_LIMIT</span> <span class="o">=</span> <span class="mf">8.</span>
+<span class="c1"># Curvature below which a surface is taken as flat, so that the sign changes of its numerical</span>
+<span class="c1"># noise are not counted as inflection points</span>
+<span class="n">CURVATURE_FLAT</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="c1"># Maximum number of inflection points on each surface. A NACA4 airfoil has none on the upper</span>
+<span class="c1"># surface and at most 2 on the lower one; wavy airfoils have several</span>
+<span class="n">MAX_INFLECTIONS_UPPER</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">MAX_INFLECTIONS_LOWER</span> <span class="o">=</span> <span class="mi">2</span>
 
 
 <div class="viewcode-block" id="BaseParametrization">
@@ -447,6 +468,160 @@
             <span class="n">params</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reference_parameters</span> <span class="o">+</span> <span class="n">params</span>
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_geometry</span><span class="p">(</span><span class="n">params</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="BaseParametrization.is_valid">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.is_valid">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Check that the airfoil generated from the candidate parameters is acceptable: it physically</span>
+<span class="sd">        exists, i.e., the upper surface is above the lower surface everywhere (see check_thickness()),</span>
+<span class="sd">        and it is not wavy (see check_curvature()). It only looks at the coordinates, so it works for</span>
+<span class="sd">        any parametrization, and it is meant to be called before asking the solver for Cl and Cd.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            params (np.ndarray): Candidate parameters with shape (n_parameters,), as for generate_perturbed_geometry().</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: True if the airfoil has positive thickness and is not wavy, False otherwise.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">xy</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">generate_perturbed_geometry</span><span class="p">(</span><span class="n">params</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_thickness</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">check_curvature</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="BaseParametrization.split_surfaces">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.split_surfaces">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">split_surfaces</span><span class="p">(</span><span class="n">xy</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Split airfoil coordinates into the upper and lower surfaces, both ordered from LE to TE.</span>
+
+<span class="sd">        The LE is the point closest to the origin, not the one with minimum x: in a cambered</span>
+<span class="sd">        airfoil the upper surface moves slightly forward near the nose (x_u = x_c - y_t*sin(theta))</span>
+<span class="sd">        and some of its points have x &lt; 0, so argmin(x) would fall on the upper surface.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            xy (np.ndarray): Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            tuple[np.ndarray, np.ndarray]: Upper and lower surface coordinates, both from LE to TE and both including the LE point.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">le_idx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">xy</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">))</span>
+        <span class="n">upper</span>  <span class="o">=</span> <span class="n">xy</span><span class="p">[:</span><span class="n">le_idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># stored from TE to LE, so it is reversed</span>
+        <span class="n">lower</span>  <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">le_idx</span><span class="p">:]</span>            <span class="c1"># already from LE to TE</span>
+
+        <span class="k">return</span> <span class="n">upper</span><span class="p">,</span> <span class="n">lower</span></div>
+
+
+
+<div class="viewcode-block" id="BaseParametrization.check_thickness">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.check_thickness">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_thickness</span><span class="p">(</span><span class="n">xy</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x_min</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="n">THICKNESS_X_MIN</span><span class="p">,</span> <span class="n">x_max</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="n">THICKNESS_X_MAX</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Check that the upper surface is strictly above the lower surface between x_min and x_max.</span>
+<span class="sd">        A reasonable minimum thickness (e.g., for spars) is a constraint of the objective function,</span>
+<span class="sd">        not of geometric validity, so only a positive thickness is required here.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            xy (np.ndarray): Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</span>
+<span class="sd">            x_min (float, optional): Smallest x checked (default: ``THICKNESS_X_MIN``).</span>
+<span class="sd">            x_max (float, optional): Largest x checked (default: ``THICKNESS_X_MAX``).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: True if the thickness is positive at every checked x, False otherwise.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">upper</span><span class="p">,</span> <span class="n">lower</span> <span class="o">=</span> <span class="n">BaseParametrization</span><span class="o">.</span><span class="n">split_surfaces</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span>
+
+        <span class="c1"># np.interp needs increasing x. Near the LE of a cambered airfoil the points of</span>
+        <span class="c1"># each surface are not quite sorted, so each surface is sorted first</span>
+        <span class="n">upper</span> <span class="o">=</span> <span class="n">upper</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">upper</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])]</span>
+        <span class="n">lower</span> <span class="o">=</span> <span class="n">lower</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">lower</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])]</span>
+
+        <span class="c1"># Check points: the x of the upper surface, without the ends</span>
+        <span class="n">x_check</span> <span class="o">=</span> <span class="n">upper</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
+        <span class="n">x_check</span> <span class="o">=</span> <span class="n">x_check</span><span class="p">[(</span><span class="n">x_check</span> <span class="o">&gt;</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">x_check</span> <span class="o">&lt;</span> <span class="n">x_max</span><span class="p">)]</span>
+
+        <span class="c1"># Both surfaces evaluated at the same x (the lower surface may have other x)</span>
+        <span class="n">y_upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">x_check</span><span class="p">,</span> <span class="n">upper</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">upper</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+        <span class="n">y_lower</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">x_check</span><span class="p">,</span> <span class="n">lower</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">lower</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">])</span>
+
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">y_upper</span> <span class="o">-</span> <span class="n">y_lower</span> <span class="o">&gt;</span> <span class="mf">0.</span><span class="p">))</span></div>
+
+
+
+<div class="viewcode-block" id="BaseParametrization.surface_curvature">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.surface_curvature">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">surface_curvature</span><span class="p">(</span><span class="n">surface</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">x_min</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="n">CURVATURE_X_MIN</span><span class="p">,</span> <span class="n">x_max</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="n">CURVATURE_X_MAX</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Signed curvature of a surface y(x), y'' / (1 + y'^2)^(3/2), between x_min and x_max.</span>
+<span class="sd">        Positive curvature bends upwards (e.g., the lower surface near the LE).</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            surface (np.ndarray): Surface coordinates with shape (N, 2), from LE to TE (see split_surfaces()).</span>
+<span class="sd">            x_min (float, optional): Smallest x used (default: ``CURVATURE_X_MIN``).</span>
+<span class="sd">            x_max (float, optional): Largest x used (default: ``CURVATURE_X_MAX``).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            tuple[np.ndarray, np.ndarray]: x and signed curvature at the points of the surface between x_min and x_max.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">surface</span> <span class="o">=</span> <span class="n">surface</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">surface</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])]</span>
+        <span class="n">inside</span>  <span class="o">=</span> <span class="p">(</span><span class="n">surface</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">x_min</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">surface</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">x_max</span><span class="p">)</span>
+        <span class="n">x</span><span class="p">,</span> <span class="n">y</span>    <span class="o">=</span> <span class="n">surface</span><span class="p">[</span><span class="n">inside</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">surface</span><span class="p">[</span><span class="n">inside</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+
+        <span class="n">dydx</span>   <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+        <span class="n">d2ydx2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">gradient</span><span class="p">(</span><span class="n">dydx</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">d2ydx2</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.</span> <span class="o">+</span> <span class="n">dydx</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span><span class="o">**</span><span class="mf">1.5</span></div>
+
+
+
+<div class="viewcode-block" id="BaseParametrization.check_curvature">
+<a class="viewcode-back" href="../../../api/pedri.parametrization.html#pedri.parametrization.base.BaseParametrization.check_curvature">[docs]</a>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_curvature</span><span class="p">(</span><span class="n">xy</span><span class="p">:</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+        <span class="n">curvature_limit</span><span class="p">:</span><span class="nb">float</span><span class="o">=</span><span class="n">CURVATURE_LIMIT</span><span class="p">,</span>
+        <span class="n">max_inflections_upper</span><span class="p">:</span><span class="nb">int</span><span class="o">=</span><span class="n">MAX_INFLECTIONS_UPPER</span><span class="p">,</span>
+        <span class="n">max_inflections_lower</span><span class="p">:</span><span class="nb">int</span><span class="o">=</span><span class="n">MAX_INFLECTIONS_LOWER</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Check that the airfoil is not wavy: away from the nose (see CURVATURE_X_MIN and CURVATURE_X_MAX)</span>
+<span class="sd">        the curvature of both surfaces is at most curvature_limit, and each surface has at most the</span>
+<span class="sd">        given number of inflection points. Only the sign changes between points whose curvature is</span>
+<span class="sd">        above CURVATURE_FLAT count as inflection points.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            xy (np.ndarray): Airfoil coordinates with shape (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, with the LE at (0, 0).</span>
+<span class="sd">            curvature_limit (float, optional): Maximum curvature allowed (default: ``CURVATURE_LIMIT``).</span>
+<span class="sd">            max_inflections_upper (int, optional): Maximum number of inflection points on the upper surface (default: ``MAX_INFLECTIONS_UPPER``).</span>
+<span class="sd">            max_inflections_lower (int, optional): Maximum number of inflection points on the lower surface (default: ``MAX_INFLECTIONS_LOWER``).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            bool: True if the airfoil is not wavy, False otherwise.</span>
+<span class="sd">        '''</span>
+
+        <span class="n">upper</span><span class="p">,</span> <span class="n">lower</span> <span class="o">=</span> <span class="n">BaseParametrization</span><span class="o">.</span><span class="n">split_surfaces</span><span class="p">(</span><span class="n">xy</span><span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">surface</span><span class="p">,</span> <span class="n">max_inflections</span> <span class="ow">in</span> <span class="p">((</span><span class="n">upper</span><span class="p">,</span> <span class="n">max_inflections_upper</span><span class="p">),</span> <span class="p">(</span><span class="n">lower</span><span class="p">,</span> <span class="n">max_inflections_lower</span><span class="p">)):</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">curvature</span> <span class="o">=</span> <span class="n">BaseParametrization</span><span class="o">.</span><span class="n">surface_curvature</span><span class="p">(</span><span class="n">surface</span><span class="p">)</span>
+
+            <span class="c1"># Too large a curvature: sharp bumps</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">curvature</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">curvature_limit</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+
+            <span class="c1"># Too many inflection points: waves</span>
+            <span class="n">signs</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">curvature</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">curvature</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">CURVATURE_FLAT</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">count_nonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">signs</span><span class="p">))</span> <span class="o">&gt;</span> <span class="n">max_inflections</span><span class="p">:</span>
+                <span class="k">return</span> <span class="kc">False</span>
+
+        <span class="k">return</span> <span class="kc">True</span></div>
 </div>
 
 </pre></div>

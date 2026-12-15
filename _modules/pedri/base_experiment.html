@@ -354,7 +354,7 @@
 <span class="c1">#</span>
 <span class="c1"># Ties an optimizer and a solver together in an iterative optimization loop.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 15/12/2026</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
@@ -400,7 +400,7 @@
 <span class="sd">            checkpoint_dir (str, optional): Directory path to store the checkpoint state (default: ``"./checkpoints"``).</span>
 <span class="sd">            save_checkpoint_step (int, optional): Frequency (in iterations) at which checkpoints are saved (default: ``1``).</span>
 <span class="sd">            on_iteration_end (Callable, optional): Callback executed at the end of every iteration with the experiment as argument, e.g., for plotting (default: ``None``).</span>
-<span class="sd">            seed (int, optional): Seed for the Latin Hypercube Sampling of the initial samples, to reproduce runs (default: ``None``).</span>
+<span class="sd">            seed (int, optional): Seed for the Latin Hypercube Sampling of the initial samples, to reproduce runs. The optimizer has its own seed (default: ``None``).</span>
 <span class="sd">        '''</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optimizer</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">solver</span> <span class="o">=</span> <span class="n">solver</span>
@@ -452,6 +452,44 @@
 
 
 
+<div class="viewcode-block" id="Experiment.replace_invalid">
+<a class="viewcode-back" href="../../api/pedri.html#pedri.base_experiment.Experiment.replace_invalid">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">replace_invalid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">'''</span>
+<span class="sd">        Give the samples without a finite objective (e.g., invalid airfoils skipped by the solver,</span>
+<span class="sd">        or failed simulations) the worst objective seen so far, in this batch and in the optimizer</span>
+<span class="sd">        history. The optimizers maximize and cannot handle NaN, and the worst value keeps these</span>
+<span class="sd">        samples unattractive without distorting the surrogate model as a large penalty would.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            y (np.ndarray): Objective values of the batch with shape (n_samples,).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            np.ndarray: Objective values with the non-finite ones replaced, with shape (n_samples,).</span>
+<span class="sd">        '''</span>
+
+        <span class="n">y</span>       <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">invalid</span> <span class="o">=</span> <span class="o">~</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+
+        <span class="c1"># All samples are valid: nothing to replace</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">invalid</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">y</span>
+
+        <span class="n">seen</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="o">~</span><span class="n">invalid</span><span class="p">]</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span><span class="o">.</span><span class="n">training_y</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">seen</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">seen</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span><span class="o">.</span><span class="n">training_y</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)])</span>
+
+        <span class="c1"># The worst value needs at least one valid sample (e.g., the first batch must not be all invalid)</span>
+        <span class="k">if</span> <span class="n">seen</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No sample with a finite objective yet: the worst objective cannot be assigned to the invalid ones."</span><span class="p">)</span>
+
+        <span class="n">y</span><span class="p">[</span><span class="n">invalid</span><span class="p">]</span> <span class="o">=</span> <span class="n">seen</span><span class="o">.</span><span class="n">min</span><span class="p">()</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">invalid</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="si">}</span><span class="s2"> samples without a finite objective get the worst objective seen (</span><span class="si">{</span><span class="n">seen</span><span class="o">.</span><span class="n">min</span><span class="p">()</span><span class="si">:</span><span class="s2">.6e</span><span class="si">}</span><span class="s2">)."</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">y</span></div>
+
+
+
 <div class="viewcode-block" id="Experiment.initialize">
 <a class="viewcode-back" href="../../api/pedri.html#pedri.base_experiment.Experiment.initialize">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">initialize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_init</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">n_initial_samples</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -476,6 +514,7 @@
 
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Evaluating </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">X_init</span><span class="p">)</span><span class="si">}</span><span class="s2"> initial samples with solver..."</span><span class="p">)</span>
         <span class="n">y_init</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">X_init</span><span class="p">)</span>
+        <span class="n">y_init</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace_invalid</span><span class="p">(</span><span class="n">y_init</span><span class="p">)</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">optimizer</span><span class="o">.</span><span class="n">initialize</span><span class="p">(</span><span class="n">X_init</span><span class="p">,</span> <span class="n">y_init</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">history_metrics</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">metrics</span><span class="p">)</span>
@@ -492,7 +531,7 @@
 <span class="sd">        Run a single optimization iteration:</span>
 
 <span class="sd">        1. Suggest the next candidates.</span>
-<span class="sd">        2. Evaluate the candidates with the solver.</span>
+<span class="sd">        2. Evaluate the candidates with the solver (samples without a finite objective get the worst one seen, see replace_invalid()).</span>
 <span class="sd">        3. Update the optimizer state.</span>
 <span class="sd">        4. Call the user callback, if defined.</span>
 <span class="sd">        5. Check convergence.</span>
@@ -511,6 +550,7 @@
 
         <span class="c1"># 2. Evaluate with solver</span>
         <span class="n">new_y</span><span class="p">,</span> <span class="n">metrics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">solver</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">new_X</span><span class="p">)</span>
+        <span class="n">new_y</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">replace_invalid</span><span class="p">(</span><span class="n">new_y</span><span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Solver evaluation completed."</span><span class="p">)</span>
 
         <span class="c1"># 3. Update optimizer</span>

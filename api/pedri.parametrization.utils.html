@@ -515,6 +515,28 @@ according to the selected distribution. The curve end points are not included.</
 </dl>
 </dd></dl>
 
+<dl class="py function">
+<dt class="sig sig-object py" id="pedri.parametrization.utils.generic_utils.bounds_from_naca4">
+<span class="sig-prename descclassname"><span class="pre">pedri.parametrization.utils.generic_utils.</span></span><span class="sig-name descname"><span class="pre">bounds_from_naca4</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fit</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">margin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">NACA4_SWEEP_MARGIN</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/parametrization/utils/generic_utils.html#bounds_from_naca4"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.parametrization.utils.generic_utils.bounds_from_naca4" title="Link to this definition">#</a></dt>
+<dd><p>Design bounds that contain the NACA 4-digit family. The NACA4_SWEEP_N**3 airfoils of the
+sweep (see NACA4_SWEEP_*) are fitted, the minimum and maximum of each parameter are taken
+and the range is widened by margin on each side.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fit</strong> (<em>Callable</em>) – Function that maps airfoil coordinates (N, 2), ordered TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE, to the parameters of the parametrization.</p></li>
+<li><p><strong>margin</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>optional</em>) – Widening of the range on each side, as a fraction of the range (default: <code class="docutils literal notranslate"><span class="pre">NACA4_SWEEP_MARGIN</span></code>).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Lower and upper bounds, each with shape (n_parameters,).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[np.ndarray, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
 </section>
 <section id="module-pedri.parametrization.utils.naca4_utils">
 <span id="pedri-parametrization-utils-naca4-utils-module"></span><h2>pedri.parametrization.utils.naca4_utils module<a class="headerlink" href="#module-pedri.parametrization.utils.naca4_utils" title="Link to this heading">#</a></h2>
@@ -602,6 +624,7 @@ coordinates of the NACA airfoil surface.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.utils.generic_utils.construct_spline"><code class="docutils literal notranslate"><span class="pre">construct_spline()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.utils.generic_utils.order_airfoil"><code class="docutils literal notranslate"><span class="pre">order_airfoil()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.utils.generic_utils.distribute_points"><code class="docutils literal notranslate"><span class="pre">distribute_points()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#pedri.parametrization.utils.generic_utils.bounds_from_naca4"><code class="docutils literal notranslate"><span class="pre">bounds_from_naca4()</span></code></a></li>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-pedri.parametrization.utils.naca4_utils">pedri.parametrization.utils.naca4_utils module</a><ul class="visible nav section-nav flex-column">

@@ -354,12 +354,16 @@
 <span class="c1">#</span>
 <span class="c1"># Checks that decide whether an airfoil geometry is valid.</span>
 <span class="c1">#</span>
-<span class="c1"># Last rev: 11/12/2026</span>
+<span class="c1"># Last rev: 14/12/2026</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+<span class="c1"># Most negative x accepted. The upper surface of a cambered NACA 4-digit airfoil moves</span>
+<span class="c1"># slightly ahead of the LE (min x is about -0.028 for a NACA 9130, the extreme of the examples)</span>
+<span class="n">X_MIN_TOL</span> <span class="o">=</span> <span class="o">-</span><span class="mf">0.03</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_ctePts_check_xordering</span><span class="p">(</span><span class="n">ctePts</span><span class="p">,</span> <span class="n">NctePts_upper</span><span class="p">,</span> <span class="n">NctePts_lower</span><span class="p">):</span>
@@ -387,38 +391,6 @@
     <span class="c1"># Lower surface: x must monotonically increase from LE to TE.</span>
     <span class="n">dx_lower</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">ctePts_lower</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
     <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">dx_lower</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">):</span>
-        <span class="k">return</span> <span class="kc">False</span>
-
-    <span class="k">return</span> <span class="kc">True</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_check_thickness</span><span class="p">(</span><span class="n">xy</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">'''</span>
-<span class="sd">    Check that the airfoil has positive thickness.</span>
-
-<span class="sd">    Args:</span>
-<span class="sd">        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE convention.</span>
-
-<span class="sd">    Returns:</span>
-<span class="sd">        bool: True if the airfoil has positive thickness everywhere, False otherwise.</span>
-<span class="sd">    '''</span>
-
-    <span class="c1"># Split into upper and lower xy surface (including LE and TE)</span>
-    <span class="n">le_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">])</span>
-    <span class="n">xy_upper</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[:</span><span class="n">le_idx</span><span class="o">+</span><span class="mi">1</span><span class="p">,:]</span>
-    <span class="n">xy_lower</span> <span class="o">=</span> <span class="n">xy</span><span class="p">[</span><span class="n">le_idx</span><span class="p">:,:]</span>
-
-    <span class="c1"># Interpolate at common x-locations</span>
-    <span class="n">x_check</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.99</span><span class="p">,</span> <span class="mi">100</span><span class="p">)</span>
-
-    <span class="n">y_upper</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">x_check</span><span class="p">,</span> <span class="n">xy_upper</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_upper</span><span class="p">[:,</span><span class="mi">1</span><span class="p">])</span>
-    <span class="n">y_lower</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">interp</span><span class="p">(</span><span class="n">x_check</span><span class="p">,</span> <span class="n">xy_lower</span><span class="p">[:,</span><span class="mi">0</span><span class="p">],</span> <span class="n">xy_lower</span><span class="p">[:,</span><span class="mi">1</span><span class="p">])</span>
-
-    <span class="c1"># Compute thickness</span>
-    <span class="n">thickness</span> <span class="o">=</span> <span class="n">y_upper</span> <span class="o">-</span> <span class="n">y_lower</span>
-
-    <span class="c1"># Require positive thickness everywhere</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">thickness</span> <span class="o">&lt;=</span> <span class="mf">0.0</span><span class="p">):</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="k">return</span> <span class="kc">True</span>
@@ -463,8 +435,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">is_valid_airfoil</span><span class="p">(</span><span class="n">xy</span><span class="p">,</span> <span class="n">ctlPts</span><span class="p">,</span> <span class="n">NctePts_upper</span><span class="p">,</span> <span class="n">NctePts_lower</span><span class="p">,</span> <span class="n">curvature_limit</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">R_min</span><span class="o">=</span><span class="mf">0.005</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">'''</span>
 <span class="sd">    Check a list of requirements to decide whether the geometry is valid or not:</span>
-<span class="sd">    finite coordinates, x within [0, 1], x ordering of the control points, positive thickness,</span>
-<span class="sd">    curvature below the limit and leading-edge radius above the minimum.</span>
+<span class="sd">    finite coordinates, x within [0, 1], x ordering of the control points, curvature below the</span>
+<span class="sd">    limit and leading-edge radius above the minimum. The thickness is checked by</span>
+<span class="sd">    BaseParametrization.check_thickness() (see BezierParametrization.is_valid()).</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        xy (np.ndarray): Airfoil coordinates with shape (N, 2), following the TE -&gt; upper -&gt; LE -&gt; lower -&gt; TE convention, built from ctlPts.</span>
@@ -483,19 +456,14 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometry not valid: NaNs found in the xy coordinates."</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>
 
-    <span class="c1"># Check x range</span>
-    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mf">0.0</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">:</span>
+    <span class="c1"># Check x range (small negative x allowed near the LE of cambered airfoils, see X_MIN_TOL)</span>
+    <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">])</span> <span class="o">&lt;</span> <span class="n">X_MIN_TOL</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">])</span> <span class="o">&gt;</span> <span class="mf">1.0</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometry not valid: x-values exceeding [0,1] limits."</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="c1"># Check for x-ordering preservation of the control points</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">_ctePts_check_xordering</span><span class="p">(</span><span class="n">ctlPts</span><span class="p">,</span> <span class="n">NctePts_upper</span><span class="p">,</span> <span class="n">NctePts_lower</span><span class="p">):</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometry not valid: ctePts intersecting in the x direction."</span><span class="p">)</span>
-        <span class="k">return</span> <span class="kc">False</span>
-
-    <span class="c1"># Check thickness</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">_check_thickness</span><span class="p">(</span><span class="n">xy</span><span class="p">):</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometry not valid: Negative thickness generated."</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="c1"># Chech curvature</span>
@@ -508,8 +476,8 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Geometry not valid: Maximum curvature exceeded."</span><span class="p">)</span>
         <span class="k">return</span> <span class="kc">False</span>
     
-    <span class="c1"># Check LE rounding</span>
-    <span class="n">le_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">])</span>
+    <span class="c1"># Check LE rounding (the LE is the point closest to the origin, see BaseParametrization.split_surfaces())</span>
+    <span class="n">le_idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmin</span><span class="p">(</span><span class="n">xy</span><span class="p">[:,</span><span class="mi">0</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span> <span class="o">+</span> <span class="n">xy</span><span class="p">[:,</span><span class="mi">1</span><span class="p">]</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span>
     <span class="n">radius_LE</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="p">(</span><span class="n">xy_curvature</span><span class="p">[</span><span class="n">le_idx</span><span class="p">])</span>
     <span class="k">if</span> <span class="p">(</span><span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">radius_LE</span><span class="p">))</span> <span class="ow">or</span> <span class="p">(</span><span class="n">radius_LE</span> <span class="o">&lt;</span> <span class="n">R_min</span><span class="p">):</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Geometry not valid: Invalid or below minimum LE radius."</span><span class="p">)</span>

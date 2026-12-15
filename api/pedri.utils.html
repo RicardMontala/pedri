@@ -387,8 +387,9 @@
 <dt class="sig sig-object py" id="pedri.utils.geom_check.is_valid_airfoil">
 <span class="sig-prename descclassname"><span class="pre">pedri.utils.geom_check.</span></span><span class="sig-name descname"><span class="pre">is_valid_airfoil</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ctlPts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">NctePts_upper</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">NctePts_lower</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">curvature_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R_min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.005</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/pedri/utils/geom_check.html#is_valid_airfoil"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pedri.utils.geom_check.is_valid_airfoil" title="Link to this definition">#</a></dt>
 <dd><p>Check a list of requirements to decide whether the geometry is valid or not:
-finite coordinates, x within [0, 1], x ordering of the control points, positive thickness,
-curvature below the limit and leading-edge radius above the minimum.</p>
+finite coordinates, x within [0, 1], x ordering of the control points, curvature below the
+limit and leading-edge radius above the minimum. The thickness is checked by
+BaseParametrization.check_thickness() (see BezierParametrization.is_valid()).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
